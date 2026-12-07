@@ -65,6 +65,7 @@ export default {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <link rel="stylesheet" href="components/viz.css">
 <link rel="stylesheet" href="components/site.css">
-<script type="module" src="components/site-nav.js"></script>`,
+<script type="module" src="components/site-nav.js"></script>
+<script type="module" src="components/cursors.js"></script>`,
   root: "src"
 };
