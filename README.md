@@ -27,17 +27,17 @@ Then open <http://127.0.0.1:3000>. The home page links to every question, and th
 
 ## Questions and pages
 
-Each page states its question, shows the D3 visualization, and describes what it shows. The D3 code is in the page itself (`Dashboard/src/qN.md`) or in `Dashboard/src/components/`; the Q4-Q6 pages also show their code in a "Show the D3 code" section.
+Each page states its question, shows the D3 visualization, and describes what it shows. The D3 code is in the page itself (the `.md` file linked below) or in `Dashboard/src/components/`; the Q4-Q6 pages also show their code in a "Show the D3 code" section.
 
 | Page | Question |
 |---|---|
-| [Q1](Dashboard/src/q1.md) | Which airports and carriers move the most passengers, freight, mail, and estimated total payload, and where do their rankings disagree? |
-| [Q2](Dashboard/src/q2.md) | How has domestic passenger traffic and capacity changed nationally, by state and airport since 2015, and how did each recover relative to 2019? |
-| [Q3](Dashboard/src/q3.md) | How does domestic passenger activity compare with state population? |
-| [Q4](Dashboard/src/q4.md) | How have nonstop routes changed since 2015, and which airports gained or lost the most destinations? |
-| [Q5](Dashboard/src/q5.md) | Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports? |
-| [Q6](Dashboard/src/q6.md) | Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why? |
-| [Q7](Dashboard/src/q7.md) | Where do capacity and connectivity indicators suggest a potential mismatch? |
+| [Q1](Dashboard/src/airport-carrier-rankings.md) | Which airports and carriers move the most passengers, freight, mail, and estimated total payload, and where do their rankings disagree? |
+| [Q2](Dashboard/src/passenger-recovery.md) | How has domestic passenger traffic and capacity changed nationally, by state and airport since 2015, and how did each recover relative to 2019? |
+| [Q3](Dashboard/src/traffic-vs-population.md) | How does domestic passenger activity compare with state population? |
+| [Q4](Dashboard/src/nonstop-routes.md) | How have nonstop routes changed since 2015, and which airports gained or lost the most destinations? |
+| [Q5](Dashboard/src/hubs-vs-small-airports.md) | Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports? |
+| [Q6](Dashboard/src/on-time-performance.md) | Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why? |
+| [Q7](Dashboard/src/capacity-vs-connectivity.md) | Where do capacity and connectivity indicators suggest a potential mismatch? |
 
 ## Data
 

@@ -1,22 +1,43 @@
 ---
-title: Q3 - Population and Aviation
+title: Traffic vs. state population
 toc: false
 ---
 
-# Q3: Domestic Aviation Activity vs. State Population
+# Traffic vs. state population
 
-**Research question:** How does US domestic departing passenger activity compare with state population, and does Georgia stand out?
+<div class="rq" data-tier="r">
+<span class="rq-ball" aria-hidden="true">3</span>
+<span class="rq-label">Research question 3 of 7 <span class="rarity">R</span> Traffic</span>
+
+How does U.S. domestic departing passenger activity compare with state population, and does Georgia stand out?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
 
 This page compares the number of **departing passenger segments per resident** in each state, using a map and a ranked bar chart. Select a year from 2015 to 2025 and click a state to inspect its values.
 
-<div class="note" label="Definitions and source">
+
+<p class="page-howto"><strong>How to use this page:</strong> move the year slider, then click a state on the map or a bar to see its details.</p>
+
+</div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
 
 - **Departing passenger segment:** One passenger carried on a nonstop domestic flight segment departing an airport in the state. Connecting passengers may be counted on multiple segments.
 - **Passengers per resident:** Departing passenger segments from airports in a state divided by that state's annual population. This does **not** measure the percentage of residents who flew.
 - **Geographic scope:** The 50 states and Washington, D.C.; territories are excluded because their population estimates are not part of this comparison.
-- **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), and U.S. Census annual state population estimates, 2015–2025.
+- **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), and U.S. Census annual state population estimates, 2015-2025.
 
 </div>
+</details>
+
+```js
+import {cssColor, seriesColors} from "./components/palette.js";
+```
 
 <style>
   .q3-summary {
@@ -27,14 +48,14 @@ This page compares the number of **departing passenger segments per resident** i
   }
 
   .q3-stat {
-    border: 1px solid var(--theme-foreground-faintest, #d1d5db);
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 14px;
   }
 
   .q3-stat-label {
     font-size: 13px;
-    color: var(--theme-foreground-muted, #6b7280);
+    color: var(--muted);
   }
 
   .q3-stat-value {
@@ -45,7 +66,7 @@ This page compares the number of **departing passenger segments per resident** i
 
   .q3-note {
     font-size: 13px;
-    color: var(--theme-foreground-muted, #6b7280);
+    color: var(--muted);
   }
 
   @media (max-width: 650px) {
@@ -118,7 +139,7 @@ const annual = stateRows
 
 const stateByCode = new Map(annual.map(d => [d.state, d]));
 const maxRate = d3.max(annual, d => d.rate) || 1;
-const color = d3.scaleSequential(d3.interpolateBlues).domain([0, maxRate]);
+const color = d3.scaleSequential(d3.interpolateLab(cssColor("--viz-seq-lo"), cssColor("--viz-seq-hi"))).domain([0, maxRate]);
 ```
 
 ## Passenger activity relative to state population
@@ -159,11 +180,10 @@ const mapSvg = d3.create("svg")
   .style("height", "auto");
 
 const mapTip = document.createElement("div");
+mapTip.className = "site-tip";
 Object.assign(mapTip.style, {
   position: "absolute", pointerEvents: "none", display: "none",
-  background: "#172338", color: "white", borderRadius: "8px",
-  padding: "10px 12px", fontSize: "12px", lineHeight: "1.5",
-  boxShadow: "0 4px 12px #0003", zIndex: "10", maxWidth: "230px"
+  zIndex: "10", maxWidth: "230px"
 });
 
 function placeMapTip(event) {
@@ -183,9 +203,9 @@ mapSvg.append("g")
   .attr("d", path)
   .attr("fill", d => {
     const item = stateByCode.get(d.code);
-    return item ? color(item.rate) : "#e5e7eb";
+    return item ? color(item.rate) : cssColor("--viz-grid");
   })
-  .attr("stroke", d => d.code === selectedState ? "#d9480f" : "#ffffff")
+  .attr("stroke", d => d.code === selectedState ? cssColor("--viz-ink") : cssColor("--viz-surface"))
   .attr("stroke-width", d => d.code === selectedState ? 3 : 1)
   .attr("cursor", "pointer")
   .attr("tabindex", 0)
@@ -272,8 +292,8 @@ barSvg.append("g").selectAll("rect")
   .attr("y",d=>barY(d.state))
   .attr("width",d=>barX(d.rate)-barMargin.left)
   .attr("height",barY.bandwidth())
-  .attr("fill",d=>d.state===selectedState?"#d9480f":color(d.rate))
-  .attr("stroke",d=>d.state===selectedState?"#8a2b0a":"none")
+  .attr("fill",d=>d.state===selectedState?cssColor("--viz-s3"):color(d.rate))
+  .attr("stroke",d=>d.state===selectedState?cssColor("--viz-ink"):"none")
   .attr("cursor","pointer")
   .on("click",(event,d)=>chooseState(d.state))
   .append("title")
@@ -309,7 +329,7 @@ for (const line of current ? [
 display(summary);
 ```
 
-## What does this visualization show?
+## Key findings
 
 ```js
 const gaCompared = georgia && Number.isFinite(usRatio)
@@ -338,6 +358,4 @@ BTS T-100 domestic scheduled passenger-service (Class F) departures were grouped
 
 The processed file is `q3_state_year.csv`. Records with missing passenger totals, missing population, or nonpositive population are not plotted. The map and ranked bars use the same selected-year data and preserve state values when a different state is highlighted.
 
-*Views built by Joe Perinchery.*
-
-[← Q2: Aviation Recovery](./q2) · [Q4: Airport Connectivity →](./q4)
+<p class="page-credit">Views built by Joe Perinchery.</p>

@@ -1,12 +1,12 @@
 ---
-title: Q2 - Passenger Recovery
+title: Passenger traffic recovery
 toc: false
 ---
 
 <style>
 .q2-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
 .q2-controls label { min-width: 130px; }
-.q2-card { border: 1px solid var(--theme-foreground-faint, #cbd5e1); border-radius: 10px; padding: 16px; margin: 14px 0; min-width: 0; }
+.q2-card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 14px 0; min-width: 0; }
 .q2-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .q2-grid .q2-card { margin: 0; }
 .q2-number { font-size: 1.6rem; font-weight: 650; }
@@ -22,22 +22,43 @@ toc: false
 @media (max-width: 850px) { .q2-grid { grid-template-columns: 1fr; } }
 </style>
 
-# Q2: Domestic Passenger Traffic and Capacity Recovery
+# Passenger traffic recovery
 
-**Research question:** How has US domestic scheduled passenger traffic and capacity changed from 2015 to 2025, and how did states and airports recover relative to 2019?
+<div class="rq" data-tier="r">
+<span class="rq-ball" aria-hidden="true">2</span>
+<span class="rq-label">Research question 2 of 7 <span class="rarity">R</span> Traffic</span>
+
+How has U.S. domestic scheduled passenger traffic and capacity changed from 2015 to 2025, and how did states and airports recover relative to 2019?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
 
 The first chart compares national passengers, available seats, and performed departures. The next chart tracks the recovery of selected states or airports. The final chart shows their share of national passenger traffic in a chosen year.
 
-<div class="note" label="Definitions">
+
+<p class="page-howto"><strong>How to use this page:</strong> start with the national chart, then choose states or airports to compare their recovery, and a year for the share chart.</p>
+
+</div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
 
 - **Passenger segments:** passengers carried on domestic flight segments, not unique travelers.
 - **Available seats:** seats available on performed passenger flight segments.
 - **Performed departures:** departures that actually took place, not scheduled-but-cancelled flights.
 - **Recovery index:** `100 × current-year traffic ÷ 2019 traffic`. A value of 100 matches 2019; 120 means 20% above 2019.
 - **National passenger share:** a location's departing passenger segments divided by national departing passenger segments in the same year.
-- **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), calendar years 2015–2025.
+- **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), calendar years 2015-2025.
 
 </div>
+</details>
+
+```js
+import {cssColor, seriesColors} from "./components/palette.js";
+```
 
 ```js
 import * as d3 from "npm:d3";
@@ -46,9 +67,9 @@ import * as d3 from "npm:d3";
 const nationalRaw = await FileAttachment("./data/q2_national_year_F.csv").csv({typed: true});
 const airportRaw = await FileAttachment("./data/q2_airport_year_F.csv").csv({typed: true});
 const fields = [
-  {key: "passengers", label: "Passengers", color: "#2563eb"},
-  {key: "seats", label: "Available seats", color: "#d97706"},
-  {key: "departures_performed", label: "Performed departures", color: "#0d9488"}
+  {key: "passengers", label: "Passengers", color: cssColor("--viz-s1")},
+  {key: "seats", label: "Available seats", color: cssColor("--viz-s2")},
+  {key: "departures_performed", label: "Performed departures", color: cssColor("--viz-s3")}
 ];
 const fmt = d3.format(",.0f");
 const pct = d3.format("+.1f");
@@ -105,7 +126,7 @@ function lineChart(lines, options = {}) {
 }
 ```
 
-## National traffic and capacity, 2015–2025
+## National traffic and capacity, 2015-2025
 
 The three lines compare national annual passenger segments, available seats, and performed departures, each divided by its own 2019 value. This reveals whether passenger activity, seating capacity, and flight frequency recovered at the same pace.
 
@@ -164,16 +185,17 @@ const groupedData = Array.from(d3.group(airportData.filter(d => level === "Airpo
 const eligible = groupedData.filter(g => (g.rows.find(d => d.year === 2019)?.passengers ?? 0) > 0)
   .sort((a, b) => d3.descending(a.rows.find(d => d.year === 2019)?.passengers ?? 0, b.rows.find(d => d.year === 2019)?.passengers ?? 0));
 const regionChoice = view(Inputs.select(eligible.map(d => d.code), {label: `Choose ${level.toLowerCase()}`, multiple: true, value: eligible.slice(0, 5).map(d => d.code)}));
+display(html`<p class="viz-note">Listed from most to fewest 2019 passengers. Hold Ctrl (Cmd on a Mac) and click to select several ${level === "State" ? "states" : "airports"}.</p>`);
 ```
 
 ```js
 {
-  const colors = d3.schemeTableau10;
+  const colors = seriesColors();
   const chosen = Array.isArray(regionChoice) ? regionChoice : [regionChoice].filter(Boolean);
   const lines = eligible.filter(d => chosen.includes(d.code)).map((g, i) => {
     const base = g.rows.find(d => d.year === 2019)?.passengers;
     const byYear = new Map(g.rows.map(d => [d.year, d.passengers]));
-    return {label: g.code, color: colors[i % colors.length], values: years.map(year => ({
+    return {label: g.code, color: i < colors.length ? colors[i] : cssColor("--viz-muted"), values: years.map(year => ({
       year, actual: byYear.has(year) ? byYear.get(year) : null,
       value: byYear.has(year) ? index(byYear.get(year), base) : null
     }))};
@@ -205,7 +227,7 @@ const topN = view(Inputs.select([5, 10, 15, 20], {label: "Number of locations", 
   svg.append("g").attr("transform", `translate(${left},0)`).call(d3.axisLeft(y).tickSize(0));
   svg.append("g").selectAll("rect").data(rows).join("rect")
     .attr("x", left).attr("y", d => y(d.code)).attr("width", d => x(d.passengers) - left)
-    .attr("height", y.bandwidth()).attr("fill", "#2563eb");
+    .attr("height", y.bandwidth()).attr("fill", cssColor("--viz-s1"));
   svg.append("g").selectAll("text").data(rows).join("text")
     .attr("x", d => x(d.passengers) + 8).attr("y", d => y(d.code) + y.bandwidth()/2 + 4)
     .attr("font-size", 12).attr("fill", "currentColor")
@@ -214,7 +236,7 @@ const topN = view(Inputs.select([5, 10, 15, 20], {label: "Number of locations", 
 }
 ```
 
-## What does this visualization show?
+## Key findings
 
 ```js
 {
@@ -240,10 +262,8 @@ const topN = view(Inputs.select([5, 10, 15, 20], {label: "Number of locations", 
 
 ## How the data was prepared
 
-The project's Q2 pipeline uses BTS T-100 Domestic Segment records for **scheduled passenger service (Class F)**. It aggregates passengers, available seats, and performed departures by year nationally and by departure airport and year. State totals are obtained by summing the airport records within each state. Each national, state, or airport recovery series is divided by its own 2019 total and multiplied by 100. State and airport shares divide the selected location's passenger segments by the national passenger-segment total for the same year.
+The project's pipeline uses BTS T-100 Domestic Segment records for **scheduled passenger service (Class F)**. It aggregates passengers, available seats, and performed departures by year nationally and by departure airport and year. State totals are obtained by summing the airport records within each state. Each national, state, or airport recovery series is divided by its own 2019 total and multiplied by 100. State and airport shares divide the selected location's passenger segments by the national passenger-segment total for the same year.
 
 The processed inputs are `q2_national_year_F.csv` and `q2_airport_year_F.csv`. Zero or missing 2019 denominators are not assigned recovery indices; locations lacking a comparable baseline are omitted from the recovery selector.
 
-*Views built by Joe Perinchery.*
-
-[Continue to Q3: State population and aviation activity](./q3)
+<p class="page-credit">Views built by Joe Perinchery.</p>

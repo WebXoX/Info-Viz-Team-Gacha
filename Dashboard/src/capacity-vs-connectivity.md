@@ -1,19 +1,42 @@
 ---
-title: Q7 - Capacity and Connectivity
+title: Capacity vs. connectivity
 toc: false
 ---
 
-# Q7: Where do capacity and connectivity indicators suggest a potential mismatch?
+# Capacity vs. connectivity
+
+<div class="rq" data-tier="ssr">
+<span class="rq-ball" aria-hidden="true">7</span>
+<span class="rq-label">Research question 7 of 7 <span class="rarity">SSR</span> Reliability</span>
+
+Where do capacity and connectivity indicators suggest a potential mismatch between an airport's seats and its nonstop destinations?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
 
 Airports with more nonstop destinations usually have more seats. This page looks for airports that break that pattern: many seats on few routes, or few seats spread over many routes. These airports are worth a closer look. The chart alone does not show unmet demand or a missing route.
 
-<div class="note" label="Definitions">
 
-- **Available departing seats:** seats on scheduled passenger flights leaving the airport in the year (BTS T-100, Class F).
-- **Active nonstop destinations:** the same measure as Q4. A route counts when it had at least 52 performed departures in the year, so both pages give the same number (for example, Atlanta has 158 in 2025). An airport whose routes all stayed under 52 departures has 0.
-- **Average arrival delay:** minutes late for flights arriving at the airport, with early arrivals counted as negative. Same on-time data as Q6 (BTS Reporting Carrier On-Time Performance, larger airlines only). A year is shown only when it has data for all 12 months. Before 2018 a different set of airlines reported (the threshold changed in 2018, which is why Q6 starts in 2018), so 2015-2017 are shown for context and shaded.
+<p class="page-howto"><strong>How to use this page:</strong> pick a year and a state, then click any dot to see that airport's delay history in the second chart.</p>
 
 </div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
+
+- **Available departing seats:** seats on scheduled passenger flights leaving the airport in the year (BTS T-100, Class F).
+- **Active nonstop destinations:** the same measure as [Nonstop routes](./nonstop-routes). A route counts when it had at least 52 performed departures in the year, so both pages give the same number (for example, Atlanta has 158 in 2025). An airport whose routes all stayed under 52 departures has 0.
+- **Average arrival delay:** minutes late for flights arriving at the airport, with early arrivals counted as negative. Same on-time data as [On-time performance](./on-time-performance) (BTS Reporting Carrier On-Time Performance, larger airlines only). A year is shown only when it has data for all 12 months. Before 2018 a different set of airlines reported (the threshold changed in 2018, which is why the on-time page starts in 2018), so 2015-2017 are shown for context and shaded.
+
+</div>
+</details>
+
+```js
+import {cssColor, seriesColors} from "./components/palette.js";
+```
 
 ```js
 import * as d3 from "npm:d3";
@@ -132,7 +155,7 @@ const scatterData = rows.filter(d =>
 
 ## 1. Airport capacity versus connectivity
 
-Each dot is one airport. Both axes use a log scale, so small and large airports fit on one chart. The dashed line shows how many seats an airport with a given number of destinations usually has, fitted to every U.S. airport in the selected year. Dots far above the line (orange) have more seats than usual for their number of destinations; dots far below it (teal) have fewer. "Far" means more than 1.5 standard deviations from the line.
+Each dot is one airport. Both axes use a log scale, so small and large airports fit on one chart. The dashed line shows how many seats an airport with a given number of destinations usually has, fitted to every U.S. airport in the selected year. Dots far above the line (pink) have more seats than usual for their number of destinations; dots far below it (blue) have fewer. "Far" means more than 1.5 standard deviations from the line.
 
 The state filter only changes which dots are shown. The line is always fitted to the whole country. Click a dot to see that airport's delay history in chart 2.
 
@@ -171,7 +194,7 @@ const classify = d => {
 };
 const classified = scatterData.map(classify);
 const visiblePoints = classified.filter(d => mismatchMode === "All airports" || d.className === mismatchMode);
-const classColor = {"Higher than reference":"#c2410c","Lower than reference":"#0e7490","Typical":"#64748b","Unavailable":"#94a3b8"};
+const classColor = {"Higher than reference":cssColor("--viz-s2"),"Lower than reference":cssColor("--viz-s1"),"Typical":cssColor("--viz-muted"),"Unavailable":cssColor("--viz-axis")};
 ```
 
 
@@ -226,9 +249,8 @@ const tooltip = document.createElement("div");
 Object.assign(tooltip.style,{
   position:"absolute",display:"none",pointerEvents:"none",zIndex:"5",
   maxWidth:"285px",padding:"12px",borderRadius:"8px",
-  color:"white",background:"#18263d",fontSize:"12px",lineHeight:"1.55",
-  boxShadow:"0 4px 12px #0004"
-});
+  });
+tooltip.className = "site-tip";
 function showTip(event,d){
   tooltip.replaceChildren();
   const lines=[
@@ -259,7 +281,7 @@ svg.append("g").selectAll("circle")
   .attr("cx",d=>x(d.destinations)).attr("cy",d=>y(d.seats))
   .attr("r",d=>d.airport===selectedAirport?8:5)
   .attr("fill",d=>classColor[d.className])
-  .attr("stroke",d=>d.airport===selectedAirport?"currentColor":"white")
+  .attr("stroke",d=>d.airport===selectedAirport?"currentColor":cssColor("--viz-surface"))
   .attr("stroke-width",d=>d.airport===selectedAirport?2.5:0.8)
   .attr("fill-opacity",0.82)
   .style("cursor","pointer")
@@ -280,7 +302,7 @@ display(wrap);
 const legend=document.createElement("p");
 legend.style.fontSize="13px";
 legend.textContent=modelReady
-  ? `Line fitted to ${nationalModelRows.length} airports in ${year}. Showing ${plotted.length} airports. Orange: more seats than the line predicts; teal: fewer; gray: close to the line.${visiblePoints.length > plotted.length ? ` ${visiblePoints.length - plotted.length} airports with no active route or no seats are not drawn (a log scale has no zero).` : ""}`
+  ? `Line fitted to ${nationalModelRows.length} airports in ${year}. Showing ${plotted.length} airports. Pink: more seats than the line predicts; blue: fewer; gray: close to the line.${visiblePoints.length > plotted.length ? ` ${visiblePoints.length - plotted.length} airports with no active route or no seats are not drawn (a log scale has no zero).` : ""}`
   : `The line cannot be fitted for ${year} (it needs at least 30 airports with seats and active routes). Showing ${plotted.length} airports without colors.`;
 display(legend);
 ```
@@ -288,7 +310,7 @@ display(legend);
 
 ## 2. Arrival-delay history for the selected airport
 
-The line shows how late flights arriving at the selected airport were on average each year. Below zero means flights arrived early on average. The dashed orange line is the airport's 2019 level, the last year before the pandemic. A gap means the year has no full-year data; it does not mean zero delay. The shaded years, 2015-2017, come from a different set of reporting airlines, so compare 2019 and later years with each other, not with them.
+The line shows how late flights arriving at the selected airport were on average each year. Below zero means flights arrived early on average. The dashed gold line is the airport's 2019 level, the last year before the pandemic. A gap means the year has no full-year data; it does not mean zero delay. The shaded years, 2015-2017, come from a different set of reporting airlines, so compare 2019 and later years with each other, not with them.
 
 ```js
 const airportChoices = [...new Set(rows.map(d=>d.airport))].sort();
@@ -336,14 +358,14 @@ if(validHistory.length){
   }
   chart.append("line").attr("x1",mm.left).attr("x2",w-mm.right)
     .attr("y1",hy(0)).attr("y2",hy(0))
-    .attr("stroke","#64748b").attr("stroke-dasharray","4 4");
+    .attr("stroke",cssColor("--viz-axis")).attr("stroke-dasharray","4 4");
   if(Number.isFinite(baseline2019)){
     chart.append("line").attr("x1",mm.left).attr("x2",w-mm.right)
       .attr("y1",hy(baseline2019)).attr("y2",hy(baseline2019))
-      .attr("stroke","#ea580c").attr("stroke-dasharray","7 4");
+      .attr("stroke",cssColor("--viz-s3")).attr("stroke-width",2).attr("stroke-dasharray","7 4");
     chart.append("text").attr("x",w-mm.right).attr("y",hy(baseline2019)-7)
       .attr("text-anchor","end").attr("font-size",12)
-      .attr("fill","#ea580c").text(`2019 reference: ${dec(baseline2019)} min`);
+      .attr("fill","currentColor").text(`2019 reference: ${dec(baseline2019)} min`);
   }
   chart.append("g").attr("transform",`translate(0,${h-mm.bottom})`)
     .call(d3.axisBottom(hx).tickValues(years).tickFormat(d3.format("d")));
@@ -358,12 +380,13 @@ if(validHistory.length){
   const l=d3.line().defined(d=>Number.isFinite(d.delay))
     .x(d=>hx(d.year)).y(d=>hy(d.delay));
   chart.append("path").datum(completeSeries).attr("d",l)
-    .attr("fill","none").attr("stroke","#2563eb").attr("stroke-width",2.6);
+    .attr("fill","none").attr("stroke",cssColor("--viz-s1")).attr("stroke-width",2.6);
   const tip=document.createElement("div");
-  Object.assign(tip.style,{position:"absolute",display:"none",pointerEvents:"none",zIndex:"5",padding:"10px 12px",borderRadius:"8px",background:"#18263d",color:"white",fontSize:"12px",lineHeight:"1.5"});
+  Object.assign(tip.style,{position:"absolute",display:"none",pointerEvents:"none",zIndex:"5",});
+  tip.className = "site-tip";
   chart.append("g").selectAll("circle").data(validHistory).join("circle")
     .attr("cx",d=>hx(d.year)).attr("cy",d=>hy(d.delay)).attr("r",5)
-    .attr("fill","#2563eb").attr("stroke","white")
+    .attr("fill",cssColor("--viz-s1")).attr("stroke",cssColor("--viz-surface"))
     .on("pointerenter pointermove",(event,d)=>{
       tip.textContent=`${d.airport} · ${d.year}: ${dec(d.delay)} min average arrival delay (${fmt(d.validArrivals)} arrivals)`;
       tip.style.display="block";
@@ -381,22 +404,22 @@ if(validHistory.length){
 
 
 
-## What does this visualization show?
+## Key findings
 
 - **The big hubs fit the pattern.** In 2025, all 72 large and medium hubs sit close to the line: they have about as many seats as their number of destinations predicts.
-- **Orange airports are mid-size airports with very few routes.** Hilo has 933,000 seats but only 2 active destinations; Corpus Christi, Fayetteville (NC) and Jacksonville/Camp Lejeune (NC) are similar. All their seats go to two or three airports. These are the airports worth checking for a missing nonstop route.
-- **Teal airports are mostly in Alaska** (47 of 54). Bethel, for example, reaches 39 destinations with small planes. That is how remote towns are served, not a sign of unmet demand.
-- **Delays grew almost everywhere.** At 67 of the 72 hubs, flights arrived later on average in 2025 than in 2019 (median 8.0 minutes late vs. 4.2). In 2020, with few flights, they arrived early on average. This matches Q6.
+- **Pink airports are mid-size airports with very few routes.** Hilo has 933,000 seats but only 2 active destinations; Corpus Christi, Fayetteville (NC) and Jacksonville/Camp Lejeune (NC) are similar. All their seats go to two or three airports. These are the airports worth checking for a missing nonstop route.
+- **Blue airports are mostly in Alaska** (47 of 54). Bethel, for example, reaches 39 destinations with small planes. That is how remote towns are served, not a sign of unmet demand.
+- **Delays grew almost everywhere.** At 67 of the 72 hubs, flights arrived later on average in 2025 than in 2019 (median 8.0 minutes late vs. 4.2). In 2020, with few flights, they arrived early on average. This matches [On-time performance](./on-time-performance).
 
 An unusual dot is a lead, not proof. Seats and destinations both grow with airport size, and an airport can have few routes because its market is small or because one hub serves it well. Flight frequency, aircraft size and local demand would need a closer look.
 
 ## How the data was prepared
 
 - **Seats:** available departing seats on scheduled passenger flights (BTS T-100, Class F), from the processing notebook.
-- **Destinations:** the Q4 count (routes with at least 52 performed departures in the year), taken from the notebook's Q4 cell.
-- **Delays:** the on-time data from Q6, grouped by the airport where flights arrived. A year needs data in all 12 months; years without it are gaps, not zero. The findings compare 2019 with 2025, both after the 2018 reporting change.
+- **Destinations:** the nonstop-routes count (routes with at least 52 performed departures in the year), taken from the notebook's Q4 cell.
+- **Delays:** the on-time data from the on-time performance page, grouped by the airport where flights arrived. A year needs data in all 12 months; years without it are gaps, not zero. The findings compare 2019 with 2025, both after the 2018 reporting change.
 - **Years:** the capacity chart covers 2015-2025, because seats and routes come from T-100, which the 2018 change does not affect. The delay chart also shows 2015-2017 for context, shaded.
 - **The line:** a straight-line fit of log(seats) on log(destinations) over every airport with seats and at least one active destination in the selected year. An airport is marked when it is more than 1.5 standard deviations above or below the line.
 - The table is `src/data/q7_airport_year_exploratory.csv`, made by the Q7 cell of the processing notebook (`pipeline/refresh_notebook_tables.py` re-runs that cell). State names come from `src/data/q2_airport_year_F.csv`. All chart code is in this page's JavaScript blocks.
 
-[← Q6: On-time performance](./q6) · [Home](./)
+<p class="page-credit">Views built by Joe Perinchery, with the route definition aligned to Nonstop routes by Ronak Pradhan.</p>

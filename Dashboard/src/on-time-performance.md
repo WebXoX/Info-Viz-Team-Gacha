@@ -1,22 +1,36 @@
 ---
-title: Q6 - On-Time Performance
+title: On-time performance
 toc: false
 ---
 
-<link rel="stylesheet" href="./components/viz.css">
+# On-time performance
 
-# Q6: Did on-time performance keep pace with traffic?
+<div class="rq" data-tier="ssr">
+<span class="rq-ball" aria-hidden="true">6</span>
+<span class="rq-label">Research question 6 of 7 <span class="rarity">SSR</span> Reliability</span>
 
-**Research question:** Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?
+Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
 
 The question has two parts, so the page has two views:
 
 - **View 1** compares two changes at each busy airport between 2018 and 2025: traffic and the on-time arrival rate. Did performance keep pace?
 - **View 2** ranks airports or airlines by delay minutes per flight in 2025, split by cause, with each one's worst month. Which, why and when?
 
-<div class="note" label="Definitions">
 
-- **Busy airports:** the 72 large and medium hubs of 2025 (0.25% or more of national passengers, the Q5 groups).
+<p class="page-howto"><strong>How to use this page:</strong> hover a dot in View 1 for its numbers; in View 2, rank airports or airlines and choose how many to show.</p>
+
+</div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
+
+- **Busy airports:** the 72 large and medium hubs of 2025 (0.25% or more of national passengers, the groups from [Hubs vs. small airports](./hubs-vs-small-airports)).
 - **Traffic:** performed departures from the airport (BTS T-100, Class F).
 - **On time:** arrived less than 15 minutes after schedule. Only flights that were not cancelled or diverted and have a recorded arrival delay count.
 - **Arrivals belong to the destination airport,** where the flight landed.
@@ -24,6 +38,7 @@ The question has two parts, so the page has two views:
 - **Why 2018:** the reporting threshold changed in 2018. The set of reporting airlines can still change between years, so each airport's data coverage is shown.
 
 </div>
+</details>
 
 ```js
 import * as d3 from "npm:d3";
@@ -119,7 +134,7 @@ display(tableView(`Table: ${by === "Airports" ? `all ${airportDelays.length} bus
   ]));
 ```
 
-## What does this visualization show?
+## Key findings
 
 - **On-time performance did not keep pace.** The on-time rate fell at 68 of the 71 busy airports (median -3.2 points).
 - **Traffic growth does not explain it.** It fell at airports that grew, like Denver, and at airports that flew fewer flights, like Detroit. The only three that improved, Newark, San Francisco and Houston Hobby, all flew fewer flights.
@@ -134,12 +149,10 @@ These are associations, not causes: View 1 shows that on-time rates and traffic 
 
 1. `pipeline/download_ontime.py` downloads the 132 monthly BTS On-Time files (2015-2025).
 2. `pipeline/prep_ontime.py` reads them and aggregates to destination airport x airline x month: flights, cancellations, valid arrivals, on-time arrivals and summed minutes for each delay cause. Rates are always computed later as ratios of these sums, so they are weighted by flights. The notebook's Q6 cells use the same definitions; the Milestone 2 version grouped arrivals by the origin airport.
-3. `pipeline/prep_q6.py` joins T-100 departures and the Q5 groups, applies the 50% coverage rule, and writes the three tables used on this page.
+3. `pipeline/prep_q6.py` joins T-100 departures and the airport groups, applies the 50% coverage rule, and writes the three tables used on this page.
 
 ```js
 display(codeView("Show the D3 code for this page (components/q6-charts.js)", chartSource));
 ```
 
-*Views built by Ronak Pradhan.*
-
-[Continue to Q7: Capacity and connectivity](./q7)
+<p class="page-credit">Views built by Ronak Pradhan.</p>

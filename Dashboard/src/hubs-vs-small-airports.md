@@ -1,17 +1,31 @@
 ---
-title: Q5 - Airport Groups
+title: Hubs vs. small airports
 toc: false
 ---
 
-<link rel="stylesheet" href="./components/viz.css">
+# Hubs vs. small airports
 
-# Q5: Do small airports follow different trends than major hubs?
+<div class="rq" data-tier="sr">
+<span class="rq-ball" aria-hidden="true">5</span>
+<span class="rq-label">Research question 5 of 7 <span class="rarity">SR</span> Network</span>
 
-**Research question:** Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports?
+Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
 
 The main chart follows one number over time, each airport group's share of all U.S. domestic passengers, from 2015 to 2025. It draws the change since 2015, because the shares move by only a point or two and would otherwise look like flat lines.
 
-<div class="note" label="Definitions">
+
+<p class="page-howto"><strong>How to use this page:</strong> switch how airports are grouped, and click a legend entry to hide or show its line; hover the chart for every group's numbers.</p>
+
+</div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
 
 - **Airport groups** use the FAA hub thresholds on each airport's share of that year's national passengers:
   - **Large hub:** 1% or more.
@@ -22,6 +36,7 @@ The main chart follows one number over time, each airport group's share of all U
 - **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), 2015-2025.
 
 </div>
+</details>
 
 ```js
 import * as d3 from "npm:d3";
@@ -110,7 +125,7 @@ display(tableView(`List: the ${moved.length} airports in a different group in ${
 
 <p class="viz-note">Rows are each airport's group in 2015, columns its group in the selected year; the diagonal is airports that stayed put. "No passengers" covers airports with no scheduled passenger departures in one of the two years.</p>
 
-## What does this visualization show?
+## Key findings
 
 - **With groups re-assigned every year, the shares barely move.** Large hubs carried 68.5% of passengers in 2015 and 68.6% in 2025. The only visible shift is 2020, when large hubs briefly lost 1.5 points.
 - **Following the same airports shows real change.** With groups fixed at 2015, the 2015 large hubs fell to 64.8% of passengers (-3.7 points). The 2015 small airports gained the most (+2.5 points).
@@ -128,6 +143,4 @@ Passenger segments count connecting travelers at each airport they depart from, 
 display(codeView("Show the D3 code for this page (components/q5-charts.js)", chartSource));
 ```
 
-*Views built by Ronak Pradhan.*
-
-[Continue to Q6: On-time performance](./q6)
+<p class="page-credit">Views built by Ronak Pradhan.</p>

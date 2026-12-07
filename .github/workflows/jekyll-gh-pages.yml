@@ -3,7 +3,7 @@ name: Deploy Observable
 
 on:
   push:
-    branches: ["milestone-3"]
+    branches: ["milestone-4"]
   workflow_dispatch:
 
 permissions:

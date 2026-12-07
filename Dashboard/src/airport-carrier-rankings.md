@@ -1,18 +1,21 @@
 ---
-title: Q1 - Airport and Carrier Rankings
+title: Airport and carrier rankings
 toc: false
 ---
 
 <style>
-  #observablehq-main { max-width: 1450px; margin: auto; padding: 16px 24px; overflow-anchor: none; }
+  #observablehq-main { overflow-anchor: none; }
   .q1-controls, .q1-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 8px 0; }
   .q1-controls form { margin: 0; }
   .q1-controls { justify-content: space-between; }
   .q1-controls .q1-search { flex: 0 1 270px; min-width: 150px; }
-  .q1-search input { width: 100%; box-sizing: border-box; font: inherit; }
+  .q1-search input { width: 100%; }
+  .q1-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
   .q1-selection { gap: 6px; }
   .q1-selection:empty { display: none; }
-  .q1-selection button { border: 1px solid #94a3b855; border-radius: 4px; background: transparent; color: inherit; padding: 4px 8px; font: inherit; cursor: pointer; }
+  .q1-selection button { border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: inherit; padding: 4px 12px; font: 14px var(--display); cursor: pointer; }
+  .q1-selection button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .q1-selection small { font-family: var(--display); color: var(--muted); }
   .q1-year-picker { display: flex; align-items: center; gap: 12px; }
   .q1-ruler { position: relative; width: 122px; }
   .q1-ruler-scroll {
@@ -22,7 +25,7 @@ toc: false
     mask-image: linear-gradient(transparent, black 15%, black 85%, transparent);
   }
   .q1-ruler-scroll::-webkit-scrollbar { display: none; }
-  .q1-ruler-scroll:focus-visible { outline: 2px solid #5285b8; outline-offset: -2px; }
+  .q1-ruler-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .q1-year-tick {
     height: 24px; display: flex; align-items: center; justify-content: space-between;
     padding: 0 6px; scroll-snap-align: center; cursor: pointer;
@@ -31,33 +34,32 @@ toc: false
   .q1-year-tick::after { content: ""; width: 22px; border-top: 2px solid currentColor; }
   .q1-year-tick.major::after { width: 36px; border-top-width: 3px; }
   .q1-year-tick.active { opacity: 1; font-weight: 700; }
-  .q1-year-tick.active::after { border-color: #5285b8; }
+  .q1-year-tick.active::after { border-color: var(--accent); }
   .q1-ruler::after {
     content: ""; position: absolute; right: 6px; top: 50%; width: 48px;
-    border-top: 4px solid #5285b8; transform: translateY(-50%); pointer-events: none;
+    border-top: 4px solid var(--accent); transform: translateY(-50%); pointer-events: none;
   }
-  .q1-year-value { min-width: 64px; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .q1-year-hint { font-size: 11px; opacity: .7; }
-  .q1-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .q1-table th, .q1-table td { padding: 6px 8px; border-bottom: 1px solid #94a3b855; text-align: left; white-space: nowrap; }
+  .q1-year-value { min-width: 64px; font-family: var(--display); font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .q1-year-hint { font-family: var(--display); font-size: 12px; color: var(--muted); }
+  .q1-table { width: 100%; max-width: none; border-collapse: collapse; font: 13px/1.4 var(--display); }
+  .q1-table th, .q1-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
   .q1-table button { width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .q1-table button:hover:not(:disabled) { text-decoration: underline; }
   .q1-table button:disabled { opacity: .65; cursor: default; }
-  .q1-details { margin: 10px 0; padding: 8px 0; border-top: 1px solid #94a3b855; }
-  .q1-details summary { cursor: pointer; font-weight: 600; }
+  .q1-details { margin: 10px 0; padding: 8px 0; border-top: 1px solid var(--line); }
+  .q1-details summary { cursor: pointer; font-family: var(--display); font-weight: 650; }
   .q1-top-one { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 2px; font-size: 13px; font-weight: normal; }
   .q1-top-one span { display: block; }
   .q1-details[open] .q1-top-one { display: none; }
   .q1-scroll { overflow-x: auto; }
   .q1-full-scroll { max-height: 360px; overflow: auto; }
-  .q1-caption { font-size: 13px; opacity: .85; margin: 6px 0; }
+  #observablehq-main .q1-caption { font-size: 13px; color: var(--muted); margin: 6px 0; }
   .q1-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
   .q1-chart-layout .q1-year-picker { flex-direction: column; gap: 4px; text-align: center; }
-  .q1-plot { overflow-x: auto; min-width: 0; }
+  .q1-plot { position: relative; overflow-x: auto; min-width: 0; }
   .q1-plot svg { display: block; width: 100%; min-width: 550px; height: auto; }
   .q1-plot [tabindex]:focus { outline: 2px solid currentColor; }
   @media (max-width: 650px) {
-    #observablehq-main { padding: 12px; }
     .q1-controls .q1-search { flex: 1 1 100%; }
     .q1-top-one { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .q1-chart-layout { grid-template-columns: minmax(0, 1fr); }
@@ -65,14 +67,44 @@ toc: false
   }
 </style>
 
-# Q1: Airport and Carrier Rankings
+# Airport and carrier rankings
 
-**Research question:** Which US domestic airports and carriers move the most passengers, freight, mail, and estimated payload, and how do their rankings differ?
+<div class="rq" data-tier="r">
+<span class="rq-ball" aria-hidden="true">1</span>
+<span class="rq-label">Research question 1 of 7 <span class="rarity">R</span> Traffic</span>
 
-The top-five rankings identify national leaders from 2015 to 2025. Compare airports or carriers across traffic categories to understand their specialization.
+Which U.S. domestic airports and carriers move the most passengers, freight, mail and estimated payload, and how do their rankings differ?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
+
+The top-five table names the national leaders in each traffic type for any year from 2015 to 2025. The ranking chart then compares up to five airports or carriers across those traffic types, to show which ones specialize.
+
+<p class="page-howto"><strong>How to use this page:</strong> choose airports or carriers, click an entry in the table (or search) to add it to the chart, and scroll the year ruler next to the chart to change the year.</p>
+
+</div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
+
+<ul>
+<li><strong>Passenger segments:</strong> Passengers transported on individual nonstop flight segments. A connecting traveler may contribute multiple segments.</li>
+<li><strong>Freight:</strong> Transported air cargo excluding passenger baggage, in pounds.</li>
+<li><strong>Mail:</strong> Transported mail weight, in pounds.</li>
+<li><strong>Estimated payload carried:</strong> 200 × passengers + freight weight + mail weight, in pounds. This estimates transported weight, not available aircraft payload capacity.</li>
+<li><strong>National rank:</strong> Position among all airports or carriers in the supplied dataset for the selected year and measure. Rank 1 is highest.</li>
+</ul>
+<p><strong>Source:</strong> BTS T-100 Domestic Segment, U.S. carriers, all service classes, 2015-2025.</p>
+
+</div>
+</details>
 
 ```js
 import * as d3 from "npm:d3";
+import {seriesColors} from "./components/palette.js";
 
 const airports = await FileAttachment("./data/q1_airports_year_all_classes.csv").csv({typed: true});
 const carriers = await FileAttachment("./data/q1_carriers_year.csv").csv({typed: true});
@@ -86,7 +118,7 @@ const measures = [
 
 const number = d3.format(",.0f");
 const compact = d3.format(".3~s");
-const colors = d3.schemeTableau10;
+const colors = seriesColors();
 const shapes = [d3.symbolCircle, d3.symbolSquare, d3.symbolTriangle, d3.symbolDiamond, d3.symbolCross];
 const dashes = ["", "7 4", "2 4", "10 3 2 3", "5 3 2 3"];
 
@@ -301,6 +333,16 @@ requestAnimationFrame(() => selectYear(2025));
   const y = d3.scaleLinear().domain([1, Math.max(10, d3.max(ranks) || 10)]).range([margin.top, height - margin.bottom]);
   const ticks = [...new Set([1, ...y.ticks(8).filter(d => d >= 1 && Number.isInteger(d))])];
   const svg = d3.create("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("aria-label", `National rankings for ${year}`);
+  const tip = html`<div class="site-tip" hidden></div>`;
+  function showTip(event, content) {
+    const box = chartArea.getBoundingClientRect();
+    const target = event.type === "focus" ? event.currentTarget.getBoundingClientRect() : {left: event.clientX, top: event.clientY};
+    tip.replaceChildren(content);
+    tip.hidden = false;
+    tip.style.left = `${Math.max(0, Math.min(target.left - box.left + chartArea.scrollLeft + 14, chartArea.scrollWidth - 240))}px`;
+    tip.style.top = `${target.top - box.top + 14}px`;
+  }
+  function hideTip() { tip.hidden = true; }
 
   svg.append("g").selectAll("line").data(ticks).join("line")
     .attr("x1", margin.left).attr("x2", width - margin.right)
@@ -326,7 +368,9 @@ requestAnimationFrame(() => selectYear(2025));
       .attr("d", shape).attr("fill", color).attr("tabindex", 0)
       .attr("transform", d => `translate(${x(d.label)},${y(d.rank)})`)
       .attr("aria-label", d => `${code(row)}, ${d.label}, rank ${d.rank}, ${number(d.value)} ${d.unit}`);
-    markers.append("title").text(d => `${code(row)} · ${d.label}\nRank: ${d.rank}\nValue: ${number(d.value)} ${d.unit}`);
+    markers
+      .on("pointerenter pointermove focus", (event, d) => showTip(event, html`<strong>${code(row)}</strong>, ${d.label}<br>National rank #${d.rank}<br>${number(d.value)} ${d.unit}`))
+      .on("pointerleave blur", hideTip);
 
     const item = legend.append("g").attr("transform", `translate(${i * 180},0)`);
     item.append("line").attr("x2", 28).attr("stroke", color).attr("stroke-width", 2.5).attr("stroke-dasharray", dashes[index]);
@@ -335,7 +379,7 @@ requestAnimationFrame(() => selectYear(2025));
   });
 
   if (!ranks.length) svg.append("text").attr("x", width / 2).attr("y", height / 2).attr("text-anchor", "middle").attr("fill", "currentColor").text("Select entities with ranked traffic.");
-  chartArea.replaceChildren(svg.node());
+  chartArea.replaceChildren(svg.node(), tip);
 }
 ```
 
@@ -384,7 +428,9 @@ display(fullDetails);
 }
 ```
 
-## 3. Historical findings (2015–2025)
+## Key findings
+
+Who led each traffic type in 2015 and in 2025 (airports or carriers, following the choice above):
 
 ```js
 {
@@ -406,27 +452,18 @@ display(fullDetails);
 }
 ```
 
-## 4. Conclusion
-
 The national rankings show that aviation leadership is specialized rather than uniform. In the supplied 2025 data, ATL leads departing passenger activity, ANC leads freight, and SDF leads mail. Among carriers, WN leads passengers and estimated payload, FX leads freight, and 5X leads mail. The contrast between passenger and cargo rankings demonstrates that a high rank in one transportation category does not imply a high rank in another.
 
 Leadership also changes over time: MEM led airport freight from 2015 through 2024 before ANC moved ahead in 2025. Estimated payload tends to follow passenger rankings because the calculation assigns a standard weight of 200 lb to each passenger segment, although freight and mail can change that ordering. These findings describe reported domestic departing activity, not international operations, unique travelers, or aircraft payload capacity.
 
-<details class="q1-details">
-<summary>Definitions and measurement units</summary>
-<ul>
-<li><strong>Passenger segments:</strong> Passengers transported on individual nonstop flight segments. A connecting traveler may contribute multiple segments.</li>
-<li><strong>Freight:</strong> Transported air cargo excluding passenger baggage, in pounds.</li>
-<li><strong>Mail:</strong> Transported mail weight, in pounds.</li>
-<li><strong>Estimated payload carried:</strong> 200 × passengers + freight weight + mail weight, in pounds. This estimates transported weight, not available aircraft payload capacity.</li>
-<li><strong>National rank:</strong> Position among all airports or carriers in the supplied dataset for the selected year and measure. Rank 1 is highest.</li>
-</ul>
-</details>
+
+
+## How the data was prepared
 
 <details class="q1-details">
 <summary>Methodology and references</summary>
-<p>Data: <a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED">BTS T-100 Domestic Segment</a>, US carriers, 2015–2025. The two input files aggregate traffic by departure airport and year or by carrier and year. Both include all service classes represented in the supplied all-classes aggregations.</p>
-<p>Estimated payload (lb) = 200 × passengers + freight (lb) + mail (lb). The 200 lb passenger weight including baggage follows the standard used for T-100 passenger ton-mile calculations in <a href="https://www.law.cornell.edu/cfr/text/14/291.45">14 CFR § 291.45</a>; individual flight weights were not measured.</p>
+<p>Data: <a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED" target="_blank" rel="noopener">BTS T-100 Domestic Segment</a>, US carriers, 2015-2025. The two input files aggregate traffic by departure airport and year or by carrier and year. Both include all service classes represented in the supplied all-classes aggregations.</p>
+<p>Estimated payload (lb) = 200 × passengers + freight (lb) + mail (lb). The 200 lb passenger weight including baggage follows the standard used for T-100 passenger ton-mile calculations in <a href="https://www.law.cornell.edu/cfr/text/14/291.45" target="_blank" rel="noopener">14 CFR § 291.45</a>; individual flight weights were not measured.</p>
 <p>Ranks are precomputed in the supplied CSVs. Selection and year filtering do not recalculate the national ranking population. The top-five table shows five records per measure; if supplied ranks contain ties, the position column is the display position and differing ranks are shown beside the code.</p>
 <p><strong>Input files:</strong> <code>data/q1_airports_year_all_classes.csv</code> and <code>data/q1_carriers_year.csv</code>.</p>
 </details>
@@ -442,6 +479,4 @@ Leadership also changes over time: MEM led airport freight from 2015 through 202
 </ul>
 </details>
 
-*Views built by Joe Perinchery.*
-
-[Continue to Q2](./q2)
+<p class="page-credit">Views built by Joe Perinchery.</p>

@@ -1,37 +1,45 @@
-/* Shared chart chrome for the Q4-Q6 pages. Series colors follow a validated categorical order
-   (blue, orange, aqua, yellow, magenta); dark mode uses the same hues stepped for a dark surface. */
+/* Shared chart chrome for every page (tooltips, legends, stat tiles, tables). */
+/* "Rarity Tiers" chart palette. Order: blue, pink, gold, purple, green. Validated with the dataviz
+   palette checker in both modes (light on #f7f6fb, dark on #1e1c33); gold and green sit under 3:1 on the
+   light surface, so every chart that uses them has direct labels or a table view. */
 :root {
-  --viz-s1: #2a78d6;
-  --viz-s2: #eb6834;
-  --viz-s3: #1baf7a;
-  --viz-s4: #eda100;
-  --viz-s5: #e87ba4;
-  --viz-gain: #2a78d6;
-  --viz-loss: #e34948;
-  --viz-ink: var(--theme-foreground, #0b0b0b);
-  --viz-ink-2: var(--theme-foreground-muted, #52514e);
-  --viz-muted: #898781;
-  --viz-grid: #e1e0d9;
-  --viz-axis: #c3c2b7;
-  --viz-surface: var(--theme-background, #fcfcfb);
-  --viz-wash: rgba(227, 73, 72, 0.07);
+  --viz-s1: #3b82f6;
+  --viz-s2: #ef4f7a;
+  --viz-s3: #e8a100;
+  --viz-s4: #8b5cf6;
+  --viz-s5: #10b981;
+  --viz-gain: #3b82f6;
+  --viz-loss: #e5484d;
+  --viz-ink: var(--theme-foreground, #1d1b2e);
+  --viz-ink-2: var(--theme-foreground-muted, #6b6880);
+  --viz-muted: #8b87a3;
+  --viz-grid: #e7e4f1;
+  --viz-axis: #c8c3da;
+  --viz-surface: var(--theme-background, #f7f6fb);
+  --viz-wash: rgba(229, 72, 77, 0.07);
   --viz-tip-bg: #ffffff;
-  --viz-tip-border: rgba(11, 11, 11, 0.12);
+  --viz-tip-border: rgba(29, 27, 46, 0.12);
+  /* Sequential ramp (one hue, purple): low values sit close to the page, high values stand out from it. */
+  --viz-seq-lo: #f1edfc;
+  --viz-seq-hi: #4b1fa8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --viz-s1: #3987e5;
-    --viz-s2: #d95926;
-    --viz-s3: #199e70;
-    --viz-s4: #c98500;
-    --viz-s5: #d55181;
-    --viz-gain: #3987e5;
-    --viz-loss: #e66767;
-    --viz-grid: #2c2c2a;
-    --viz-axis: #4a4a46;
-    --viz-wash: rgba(230, 103, 103, 0.10);
-    --viz-tip-bg: #232322;
-    --viz-tip-border: rgba(255, 255, 255, 0.14);
+    --viz-s1: #4d8ef5;
+    --viz-s2: #f0607f;
+    --viz-s3: #c08a10;
+    --viz-s4: #9a76f5;
+    --viz-s5: #1fae80;
+    --viz-gain: #4d8ef5;
+    --viz-loss: #ec5f63;
+    --viz-muted: #8d88ad;
+    --viz-grid: #2e2a4a;
+    --viz-axis: #4a4570;
+    --viz-wash: rgba(236, 95, 99, 0.10);
+    --viz-tip-bg: #26233f;
+    --viz-tip-border: rgba(239, 236, 255, 0.14);
+    --viz-seq-lo: #2c2752;
+    --viz-seq-hi: #c9b8ff;
   }
 }
 

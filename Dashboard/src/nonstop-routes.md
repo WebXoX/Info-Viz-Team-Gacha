@@ -1,17 +1,31 @@
 ---
-title: Q4 - Nonstop Routes
+title: Nonstop routes
 toc: false
 ---
 
-<link rel="stylesheet" href="./components/viz.css">
+# Nonstop routes
 
-# Q4: How have nonstop routes changed since 2015?
+<div class="rq" data-tier="sr">
+<span class="rq-ball" aria-hidden="true">4</span>
+<span class="rq-label">Research question 4 of 7 <span class="rarity">SR</span> Network</span>
 
-**Research question:** How have nonstop routes changed since 2015, and which airports gained or lost the most destinations?
+How have nonstop routes changed since 2015, and which airports gained or lost the most destinations?
+
+</div>
+
+<div class="page-summary">
+<span class="page-summary-label">Summary</span>
 
 The main chart compares one number for each airport, how many nonstop destinations it serves, in 2015 and in a later year you pick. It ranks the change, so the biggest gainers and losers stand out.
 
-<div class="note" label="Definitions">
+
+<p class="page-howto"><strong>How to use this page:</strong> choose the comparison year and how many airports to show on each side; hover a bar for its percent change.</p>
+
+</div>
+
+<details class="defs">
+<summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
+<div class="defs-body">
 
 - **Route:** one direction of travel between two airports. Nashville to Denver and Denver to Nashville are two routes.
 - **Active route:** at least 52 performed departures in the year (about one a week on average). This drops one-off and charter flights. It does not prove the route ran every week.
@@ -19,6 +33,7 @@ The main chart compares one number for each airport, how many nonstop destinatio
 - **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), 2015-2025.
 
 </div>
+</details>
 
 ```js
 import * as d3 from "npm:d3";
@@ -118,14 +133,14 @@ display(tableView("Table: nationwide routes by year", national, [
 
 <p class="viz-note">The sum of every airport's active nonstop destinations, which is the number of active directional routes. This keeps the time dimension that a two-year comparison leaves out.</p>
 
-## What does this visualization show?
+## Key findings
 
 - **The network got wider.** There were 23% more active routes in 2025 than in 2015 (7,773 vs. 6,324).
-- **2020 cut flights, not routes.** Routes fell only 6% in 2020, while Q2 shows passengers fell by more than half. By 2021 there were more routes than in 2019.
+- **2020 cut flights, not routes.** Routes fell only 6% in 2020, while [passenger traffic recovery](./passenger-recovery) shows passengers fell by more than half. By 2021 there were more routes than in 2019.
 - **Growth was strongest in the South and Southwest.** Nashville doubled its destinations (49 to 101). Sarasota, Denver, Phoenix and Dallas/Fort Worth follow.
 - **Losses were small.** The largest was Detroit, 12 fewer destinations. Most losers are small airports that lost a few routes.
 
-These are counts of routes, not of seats or flights: an airport can add destinations while flying each one less often. Q7 puts route counts next to seat capacity.
+These are counts of routes, not of seats or flights: an airport can add destinations while flying each one less often. [Capacity vs. connectivity](./capacity-vs-connectivity) puts route counts next to seat capacity.
 
 ## How the data was prepared
 
@@ -135,6 +150,4 @@ These are counts of routes, not of seats or flights: an airport can add destinat
 display(codeView("Show the D3 code for this page (components/q4-charts.js)", chartSource));
 ```
 
-*Views built by Ronak Pradhan.*
-
-[Continue to Q5: Airport groups](./q5)
+<p class="page-credit">Views built by Ronak Pradhan.</p>
