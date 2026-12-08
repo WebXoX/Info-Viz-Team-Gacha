@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+# Full notebook outputs; the dashboard's copies live in Dashboard/src/data/.
+output/processed/

@@ -56,7 +56,7 @@ Our Milestone 2 report and chart designs already used the definitions below, but
 | Q6 | arrivals grouped by the **origin** airport; departure delays included | arrivals grouped by the **destination** airport; departure delays dropped; cause minutes counted for valid arrivals only |
 | Q7 | 1-departure destination counts and origin-based delays | Q4 destination counts (0 for an airport with seats but no active route) and destination-based delays |
 
-Removed from `Dashboard/src/data/` because no page uses them: `q4_destinations_airport_year.csv`, `q5_airport_size_assignments.csv`, `q5_size_group_year.csv`, `q5_top10_concentration.csv`, `q6_airport_carrier_month.csv`, `q6_airport_carrier_year.csv`, `q6_airport_month.csv`, `q6_airport_year.csv`, `q6_airport_year_complete.csv`, `q6_month_coverage.csv` and `q7_delay_join_coverage_by_year.csv`. The Milestone 2 versions of these files and of the notebook are on the `data-processing` branch. The `output/samples/` extracts linked from `MILESTONE2.md` are unchanged.
+Removed from `Dashboard/src/data/` because no page uses them: `q4_destinations_airport_year.csv`, `q5_airport_size_assignments.csv`, `q5_size_group_year.csv`, `q5_top10_concentration.csv`, `q6_airport_carrier_month.csv`, `q6_airport_carrier_year.csv`, `q6_airport_month.csv`, `q6_airport_year.csv`, `q6_airport_year_complete.csv`, `q6_month_coverage.csv` and `q7_delay_join_coverage_by_year.csv`. The Milestone 2 versions of these files and of the notebook are on the `data-processing` branch. The `output/samples/` extracts linked from [the Milestone 2 report](../milestones/milestone-2.md) are unchanged.
 
 ## Checks
 

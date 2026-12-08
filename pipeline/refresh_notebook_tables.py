@@ -13,7 +13,7 @@ the notebook made earlier, so this script executes those cells' own code (read f
 Only tables a page reads are written (to Dashboard/src/data/, with the notebook's file names): q7_airport_year_exploratory.
 Tables that pipeline/prep_q4_q5.py also writes (q4_routes, q5_airport_year_tier) are compared instead, so the two code
 paths are checked against each other. The notebook's other tables are computed but not saved, because no page uses them.
-The notebook's output/samples/ extracts are not touched: they are the Milestone 2 record linked from MILESTONE2.md.
+The notebook's output/samples/ extracts are not touched: they are the Milestone 2 record linked from milestones/milestone-2.md.
 """
 import io
 import json

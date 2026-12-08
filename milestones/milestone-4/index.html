@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team 8 Gacha - Milestone 4 Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  @page { size: Letter; margin: 0.6in 0.65in 0.6in; }
+  :root { --ink: #1f1a2e; --muted: #5d5670; --line: #e3deef; --accent: #6c3fd1; --wash: #f4f0fc; --gold: #f0b429;
+          --r: #3b82f6; --sr: #6c3fd1; --ssr: #f0b429; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); font: 10.1pt/1.42 Georgia, "Times New Roman", serif; }
+  h1, h2, h3, .kicker, .tier, th, figcaption b, .meta { font-family: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 23pt; line-height: 1.05; margin: 2px 0 4px; letter-spacing: -.01em; }
+  h1 span { display: block; font-size: 12.5pt; font-weight: 500; color: var(--muted); margin-top: 5px; letter-spacing: 0; }
+  h2 { font-size: 13.5pt; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 2px solid var(--accent); break-after: avoid; }
+  h3 { font-size: 10.8pt; margin: 0 0 3px; line-height: 1.25; break-after: avoid; }
+  p { margin: 0 0 6px; }
+  ul { margin: 2px 0 6px; padding-left: 17px; }
+  li { margin: 0 0 2px; }
+  a { color: var(--accent); text-decoration: none; }
+  code { font: 9pt Consolas, monospace; }
+  .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .meta { font-size: 9.2pt; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+  .meta b { color: var(--ink); }
+  .header { border-bottom: 1px solid var(--line); padding-bottom: 7px; }
+  .links { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; font-size: 9.2pt; margin-top: 8px; }
+  .links dt { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; }
+  .links dd { margin: 0; }
+  .callout { background: var(--wash); border-left: 4px solid var(--accent); padding: 7px 11px; margin: 8px 0; border-radius: 0 6px 6px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin: 4px 0 6px; }
+  th { text-align: left; font-size: 8.6pt; color: var(--muted); font-weight: 700; border-bottom: 1.5px solid var(--ink); padding: 3px 6px; }
+  td { border-bottom: 1px solid var(--line); padding: 3px 6px; vertical-align: top; }
+  .tier { display: inline-block; min-width: 30px; text-align: center; font-size: 7.6pt; font-weight: 800; color: #fff; border-radius: 9px; padding: 1px 6px; }
+  .tier.r { background: var(--r); } .tier.sr { background: var(--sr); } .tier.ssr { background: var(--ssr); color: var(--ink); }
+  .q { break-inside: avoid; margin: 10px 0 4px; padding-top: 2px; }
+  .q .qtext { font-style: italic; color: var(--muted); margin-bottom: 4px; }
+  .answer { margin-top: 4px; }
+  .answer b.lead { color: var(--accent); }
+  figure { margin: 4px 0 5px; }
+  figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #f7f6fb; }
+  figure.narrow img { width: 78%; margin: 0 auto; }
+  figure.half img { width: 62%; margin: 0 auto; }
+  figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .two { display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px; align-items: start; }
+  .two .answer { margin-top: 0; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .page-break { break-before: page; }
+  tr { break-inside: avoid; }
+  td.pg { font-size: 9pt; }
+  .ai td:first-child { width: 31%; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="kicker">Information Visualization, New York University - Milestone 4 summary</div>
+  <h1>Bigger, wider, later<span>U.S. domestic aviation, 2015-2025</span></h1>
+  <div class="meta"><b>Team 8: Gacha</b> &nbsp;|&nbsp; Ronak Pradhan (rp4803, <a href="mailto:rp4803@nyu.edu">rp4803@nyu.edu</a>) &nbsp;|&nbsp; Joe Perinchery (jp8276, <a href="mailto:jp8276@nyu.edu">jp8276@nyu.edu</a>)</div>
+  <dl class="links">
+    <dt>Dashboard</dt><dd><a href="https://webxox.github.io/Info-Viz-Team-Gacha/">webxox.github.io/Info-Viz-Team-Gacha</a></dd>
+    <dt>GitHub</dt><dd><a href="https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-4">github.com/WebXoX/Info-Viz-Team-Gacha</a> (branch <code>milestone-4</code>)</dd>
+    <dt>Notebook</dt><dd><a href="https://github.com/WebXoX/Info-Viz-Team-Gacha/blob/milestone-4/Gacha_EDA_DATA_PREP.ipynb">Gacha_EDA_DATA_PREP.ipynb</a> (data preparation) and <a href="https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-4/pipeline">pipeline/</a> (scripts)</dd>
+    <dt>Code</dt><dd><a href="https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-4/Dashboard">Dashboard/</a> (Observable Framework site and D3 charts)</dd>
+    <dt>Poster</dt><dd><a href="https://github.com/WebXoX/Info-Viz-Team-Gacha/blob/main/poster/gacha_story.pdf">poster/gacha_story.pdf</a></dd>
+  </dl>
+</div>
+
+<h2>1. Problem space</h2>
+<p>U.S. domestic air travel collapsed in 2020 and has since recovered. National totals say little about <i>where</i> the traffic went, how the route network changed, or what the recovery did to reliability. Airline network and operations planners are our main audience, with airport operators and government planners as secondary audiences.</p>
+<p>We combined eleven complete calendar years (2015-2025) of three public datasets: the <b>BTS T-100 Domestic Segment</b> data (passengers, seats, departures, freight, mail and routes for U.S. carriers), the <b>BTS Reporting Carrier On-Time Performance</b> data (arrivals, delays and delay causes), and <b>U.S. Census</b> state population estimates. We prepared the data in Python (pandas) and built an interactive D3 dashboard in Observable Framework that moves from the national picture to states, airports, routes, airport groups and delays.</p>
+<div class="callout"><b>The story in one line:</b> domestic flying came back <b>bigger</b> (passengers at 103% of 2019, on 97% of the flights), <b>wider</b> (23% more active nonstop routes than in 2015, with growth spread beyond the big hubs) and <b>later</b> (the on-time arrival rate fell at 68 of 71 busy airports).</div>
+
+<h2>2. Domain questions</h2>
+<p>Our seven questions follow the story in three parts, which the dashboard marks with gacha-style rarity tiers: <span style="white-space:nowrap"><span class="tier r">R</span> traffic</span>, <span style="white-space:nowrap"><span class="tier sr">SR</span> network</span> and <span style="white-space:nowrap"><span class="tier ssr">SSR</span> reliability</span>.</p>
+<table>
+  <thead><tr><th style="width:44px">Part</th><th>Question</th><th style="width:140px">Dashboard page</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tier r">R</span></td><td><b>1.</b> Which airports and carriers move the most passengers, freight, mail and estimated total payload, and where do their rankings disagree?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/airport-carrier-rankings">Airport and carrier rankings</a></td></tr>
+    <tr><td><span class="tier r">R</span></td><td><b>2.</b> How has domestic passenger traffic and capacity changed nationally, by state and by airport since 2015, and how did each recover relative to 2019?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/passenger-recovery">Passenger traffic recovery</a></td></tr>
+    <tr><td><span class="tier r">R</span></td><td><b>3.</b> How does domestic passenger activity compare with state population, and does Georgia stand out?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/traffic-vs-population">Traffic vs. state population</a></td></tr>
+    <tr><td><span class="tier sr">SR</span></td><td><b>4.</b> How have nonstop routes changed since 2015, and which airports gained or lost the most destinations?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/nonstop-routes">Nonstop routes</a></td></tr>
+    <tr><td><span class="tier sr">SR</span></td><td><b>5.</b> Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/hubs-vs-small-airports">Hubs vs. small airports</a></td></tr>
+    <tr><td><span class="tier ssr">SSR</span></td><td><b>6.</b> Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/on-time-performance">On-time performance</a></td></tr>
+    <tr><td><span class="tier ssr">SSR</span></td><td><b>7.</b> Where do seat capacity and the number of nonstop destinations suggest a potential mismatch?</td><td class="pg"><a href="https://webxox.github.io/Info-Viz-Team-Gacha/capacity-vs-connectivity">Capacity vs. connectivity</a></td></tr>
+  </tbody>
+</table>
+<p class="small">Key definitions: passenger counts are flight segments, not unique travelers (a connecting traveler counts once per flight). An <b>active route</b> has at least 52 performed departures in the year. <b>On time</b> means arriving less than 15 minutes late. Airport groups use the FAA hub thresholds on each airport's share of national passengers.</p>
+
+<h2>3. Answers from our visualizations</h2>
+<p class="small">Figures are screenshots of the live dashboard. Every chart there is interactive (hover for values, filters for year, airport, state or carrier), and each page lists its definitions and data preparation.</p>
+
+<div class="q">
+  <h3><span class="tier r">R</span> Q1. Airport and carrier rankings</h3>
+  <div class="qtext">Which airports and carriers move the most passengers, freight, mail and payload, and where do their rankings disagree?</div>
+  <div class="two"><figure><img src="img/airport-carrier-rankings-0.png" alt="Rank chart for ATL, LAX and MEM in 2025"><figcaption><b>Figure 1.</b> National rank of three airports across four traffic types, 2025 (1 = highest). Atlanta leads passengers; Memphis sits near the top for freight but outside the top 60 for passengers.</figcaption></figure>
+  <div class="answer"><b class="lead">Answer.</b> Leadership is specialized. In 2025, Atlanta (ATL) leads passengers, Anchorage (ANC) leads freight and Louisville (SDF) leads mail. Among carriers, Southwest (WN) leads passengers and estimated payload, FedEx (FX) leads freight and UPS (5X) leads mail. Rankings disagree most between passenger and cargo airports. Leadership also shifts over time: Memphis led airport freight from 2015 through 2024 before Anchorage moved ahead in 2025.</div></div>
+</div>
+
+<div class="q">
+  <h3><span class="tier r">R</span> Q2. Passenger traffic recovery</h3>
+  <div class="qtext">How did traffic and capacity change nationally, by state and by airport, and how did each recover relative to 2019?</div>
+  <div class="two"><figure><img src="img/passenger-recovery-0.png" alt="National recovery index 2015-2025"><figcaption><b>Figure 2.</b> National passengers (blue), available seats (pink) and performed departures (gold), each indexed to 2019 = 100.</figcaption></figure>
+  <div class="answer"><b class="lead">Answer.</b> In 2020, passengers fell to 41.6% of 2019, while seats and departures fell only to about 60%. Passengers passed their 2019 level in 2023 (100.9%). By 2025 passengers were at 103.3% and seats at 107.5%, but departures were only at 97.0%: airlines carry more people on fewer, larger flights. The dashboard's state and airport views let planners check whether a given market followed this national pattern.</div></div>
+</div>
+
+<div class="q">
+  <h3><span class="tier r">R</span> Q3. Traffic vs. state population</h3>
+  <div class="qtext">How does passenger activity compare with state population, and does Georgia stand out?</div>
+  <div class="two">
+    <figure><img src="img/traffic-vs-population-0.png" alt="Map of passenger segments per resident, 2025"><figcaption><b>Figure 3.</b> Departing passenger segments per resident, 2025. Darker purple is higher; Georgia is outlined.</figcaption></figure>
+    <div class="answer" ><b class="lead">Answer.</b> Activity per resident varies far more than population. In 2025 Hawaii leads with 11.7 departing passenger segments per resident, followed by Nevada (8.3) and Alaska (7.0), states where visitors and island or remote travel drive flying. The national ratio is 2.46. <b>Georgia does stand out:</b> 4.14 segments per resident, 5th in the country and about 68% above the national ratio, because Atlanta is the busiest connecting hub. The ratio measures airport activity relative to residents, not how often residents fly.</div>
+  </div>
+</div>
+
+<div class="q">
+  <h3><span class="tier sr">SR</span> Q4. Nonstop routes</h3>
+  <div class="qtext">How have nonstop routes changed since 2015, and which airports gained or lost the most destinations?</div>
+  <div class="two">
+    <figure><img src="img/nonstop-routes-0.png" alt="Biggest gainers and losers of nonstop destinations"><figcaption><b>Figure 4.</b> Change in active nonstop destinations, 2015 to 2025: the ten biggest gainers and losers.</figcaption></figure>
+    <div class="answer" ><b class="lead">Answer.</b> The network got wider: 7,773 active routes in 2025 vs. 6,324 in 2015 (+23%). The year 2020 cut flights, not routes; routes fell only 6% while passengers fell by more than half, and by 2021 there were more routes than in 2019. Growth was strongest in the South and Southwest: Nashville doubled its destinations (49 to 101), followed by Sarasota, Denver, Phoenix and Dallas/Fort Worth. Losses were small; the largest was Detroit (-12).</div>
+  </div>
+</div>
+
+<div class="q">
+  <h3><span class="tier sr">SR</span> Q5. Hubs vs. small airports</h3>
+  <div class="qtext">Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports?</div>
+  <div class="two"><figure><img src="img/hubs-vs-small-airports-0.png" alt="Change in passenger share by airport group"><figcaption><b>Figure 5.</b> Change in each airport group's share of national passengers since 2015, with groups re-assigned every year. The dashboard can also fix the groups at 2015.</figcaption></figure>
+  <div class="answer"><b class="lead">Answer.</b> With groups re-assigned every year, shares barely move: large hubs carried 68.5% of passengers in 2015 and 68.6% in 2025. Following the same airports tells a different story: the 2015 large hubs fell to 64.8% (-3.7 points), and the 2015 small airports gained the most (+2.5 points). Growing airports moved up a group: Nashville, Austin, Honolulu and Washington Dulles became large hubs. Traffic did <b>not</b> concentrate at the top; the ten busiest airports' share fell from 36.0% to 34.7%. Smaller airports grew faster, but the growth is spread over many airports.</div></div>
+</div>
+
+<div class="q">
+  <h3><span class="tier ssr">SSR</span> Q6. On-time performance</h3>
+  <div class="qtext">Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?</div>
+  <div class="two"><div><figure><img src="img/on-time-performance-0.png" alt="Traffic change vs. on-time change, 2018 to 2025"><figcaption><b>Figure 6.</b> Change in departures vs. change in on-time arrival rate, 2018 to 2025, one dot per busy airport (filled = large hub, hollow = medium hub). The shaded area means on-time performance fell.</figcaption></figure>
+  <figure><img src="img/on-time-performance-1.png" alt="Delay minutes per flight by cause, 2025"><figcaption><b>Figure 7.</b> Delay minutes per arriving flight in 2025 by cause: airline (blue), late incoming aircraft (pink), air traffic system (gold), weather (purple).</figcaption></figure></div>
+  <div class="answer"><b class="lead">Answer.</b> No. The on-time rate fell at 68 of 71 busy airports (median -3.2 points), whether the airport grew (Denver) or shrank (Detroit), so traffic growth alone does not explain it. Newark is the most delay-prone in 2025 (24.7 delay minutes per flight), followed by Washington National, Dallas/Fort Worth, Philadelphia and Chicago O'Hare. <b>Why:</b> at 59 of 72 busy airports the largest cause is a late incoming aircraft, a delay carried over from an earlier flight; at Newark it is the air traffic system. <b>When:</b> July is the worst month at 51 of 72 airports. <b>Carriers:</b> PSA Airlines and Frontier have the most delay minutes per flight; Hawaiian, Alaska and Southwest the fewest.</div></div>
+</div>
+
+<div class="q">
+  <h3><span class="tier ssr">SSR</span> Q7. Capacity vs. connectivity</h3>
+  <div class="qtext">Where do seat capacity and the number of nonstop destinations suggest a potential mismatch?</div>
+  <div class="two">
+    <figure><img src="img/capacity-vs-connectivity-0.png" alt="Seats vs. nonstop destinations, log scales"><figcaption><b>Figure 8.</b> Available departing seats vs. active nonstop destinations, 2025 (log scales). Pink: many seats on few routes. Blue: few seats over many routes.</figcaption></figure>
+    <div class="answer" ><b class="lead">Answer.</b> All 72 large and medium hubs sit close to the line: they have about as many seats as their number of destinations predicts. The mismatches are mid-size airports with very few routes, such as Hilo (933,000 seats to only 2 destinations), Corpus Christi and Fayetteville, NC. These are the airports worth checking for a missing nonstop route. The opposite outliers are mostly in Alaska (47 of 54), where small planes serve many remote towns. Delays also grew almost everywhere: at 67 of 72 hubs, flights arrived later on average in 2025 than in 2019 (median 8.0 vs. 4.2 minutes late). An outlier is a lead, not proof of unmet demand.</div>
+  </div>
+</div>
+
+<h2>4. Workload breakdown</h2>
+<table>
+  <thead><tr><th style="width:120px">Member</th><th>Contributions</th></tr></thead>
+  <tbody>
+    <tr><td><b>Joe Perinchery</b></td><td>Data collection and the processing and EDA notebook (<code>Gacha_EDA_DATA_PREP.ipynb</code>) for T-100, On-Time and Census data. Sketches and visualizations for Q1, Q2 and Q3, and the first version of Q7. GitHub Pages deployment of the dashboard. Milestone 4: compacted the Q1 page to fit one screen and refined its styling.</td></tr>
+    <tr><td><b>Ronak Pradhan</b></td><td>Sketches and visualizations for Q4, Q5 and Q6, and the data pipeline in <code>pipeline/</code> (On-Time download and aggregation, Q4-Q6 tables). Aligned the notebook's Q4-Q7 definitions with the report after Milestone 2 feedback, and moved Q7 to the shared active-route definition. Milestone 4: the website redesign (navigation, homepage with abstract, consistent page template, color palette, semantic URLs, favicon and per-page cursors) and the poster.</td></tr>
+    <tr><td><b>Both</b></td><td>Project proposal, problem space and domain questions; reviewing each other's pages; milestone write-ups; the poster story and its review.</td></tr>
+  </tbody>
+</table>
+
+<h2>5. AI disclosure</h2>
+<p><b>Models used:</b> ChatGPT (OpenAI) and Claude (Anthropic), including Claude Opus 5.5 through Claude Code.</p>
+<table class="ai">
+  <thead><tr><th>Part of the project</th><th>Who made it and how AI was used</th></tr></thead>
+  <tbody>
+    <tr><td>Problem space, domain questions, audience, choice of datasets, definitions (active route, hub groups, on-time rule)</td><td><b>Human-made</b> by Joe and Ronak.</td></tr>
+    <tr><td>Data preparation (notebook and <code>pipeline/</code>)</td><td><b>Human-made approach and initial code.</b> AI helped debug code and check that the notebook matched our written definitions.</td></tr>
+    <tr><td>D3 visualizations (Q1-Q7)</td><td><b>Designed and first implemented by us.</b> AI helped with coding and debugging the D3 charts, with interactions (tooltips, filters), and with setting up Observable Framework.</td></tr>
+    <tr><td>Milestone 4 website redesign</td><td><b>AI-aided.</b> We set the requirements (navigation, homepage content, page layout, palette choice, URLs, gacha theme). Claude Code implemented the layout, styles, favicon and aircraft cursors; we reviewed and chose between options and asked for revisions.</td></tr>
+    <tr><td>Poster</td><td><b>AI-aided.</b> The story and findings come from our analysis. Claude Code drafted the one-page layout and charts from our dashboard data; we reviewed and revised it.</td></tr>
+    <tr><td>Written text (dashboard summaries, README, this write-up)</td><td><b>Human-written content, AI-aided editing.</b> AI helped draft and edit wording from our findings, and reviewed our submissions against the milestone requirements and earlier feedback. We checked every number against our data.</td></tr>
+  </tbody>
+</table>
+<p class="small"><b>Purpose:</b> we used AI as a coding assistant, editor and reviewer to build and polish the work faster. The analytical decisions, interpretations and conclusions are our own, and we take responsibility for all of the submitted work.</p>
+
+</body>
+</html>

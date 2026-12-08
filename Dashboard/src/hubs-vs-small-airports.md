@@ -130,7 +130,7 @@ display(tableView(`List: the ${moved.length} airports in a different group in ${
 - **With groups re-assigned every year, the shares barely move.** Large hubs carried 68.5% of passengers in 2015 and 68.6% in 2025. The only visible shift is 2020, when large hubs briefly lost 1.5 points.
 - **Following the same airports shows real change.** With groups fixed at 2015, the 2015 large hubs fell to 64.8% of passengers (-3.7 points). The 2015 small airports gained the most (+2.5 points).
 - **The two views differ because growing airports moved up a group.** Nashville, Austin, Honolulu and Washington Dulles became large hubs. Nine small airports, including Charleston and Sarasota, became medium hubs.
-- **Traffic did not concentrate at the very top.** The ten busiest airports' share fell from 36.0% to 34.8%.
+- **Traffic did not concentrate at the very top.** The ten busiest airports' share fell from 36.0% to 34.7%.
 - **So yes, smaller airports grew faster than the big hubs,** but the growth is spread over many airports, and you only see it when you track a fixed set of airports.
 
 Passenger segments count connecting travelers at each airport they depart from, so hub airports are larger here than their local markets.

@@ -1,3 +1,5 @@
+> **Archived report.** This is our Milestone 2 write-up, kept as submitted except for image and sample-file paths, which now point one folder up. Its code version is the [`data-processing`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/data-processing) branch (tag `milestone-2`, commit `b35ba0b`). The current project overview is the [main README](../README.md).
+
 # Milestone 2: Data Handling and Visualization Sketches
 
 **Team 8: Gacha**  
@@ -121,7 +123,7 @@ The sample above uses 2015 data from all service classes, matching the visualiza
 
 **Figure 1: Airport Ranking Comparison (2015, All Service Classes)**
 
-![Q1 Airport Ranking Comparison](./sketches/q1_airport_rankings.png)
+![Q1 Airport Ranking Comparison](../sketches/q1_airport_rankings.png)
 
 We plan to use a bump chart to compare airport rankings across the four measures.
 
@@ -131,7 +133,7 @@ This helps us distinguish between major passenger hubs and airports with a stron
 
 **Figure 2: Carrier Ranking Comparison (2015, All Service Classes)**
 
-![Q1 Carrier Ranking Comparison](./sketches/q1_carrier_rankings.png)
+![Q1 Carrier Ranking Comparison](../sketches/q1_carrier_rankings.png)
 
 We will use a similar bump chart for airlines to compare their rankings across passengers, freight, mail, and estimated payload.
 
@@ -156,7 +158,7 @@ With these charts, users can compare how airports and airlines rank across diffe
 
 **Data transformation:** Aggregate Class F passengers, performed departures and seats by year nationally and airport-year; sum airport values by state when needed. Divide each series by its **own 2019 baseline** (index 100), then compute location share of the same year's national total.
 
-**Samples:** [National annual sample](output/samples/q2_national_year_F_sample.csv) · [Airport-year sample](output/samples/q2_airport_year_F_sample.csv).
+**Samples:** [National annual sample](../output/samples/q2_national_year_F_sample.csv) · [Airport-year sample](../output/samples/q2_airport_year_F_sample.csv).
 
 | year | passengers | departures_performed | seats | passengers_index_2019 |
 | --- | --- | --- | --- | --- |
@@ -178,7 +180,7 @@ flowchart LR
 
 **Figure 1: National traffic and capacity recovery (2015–2025)**
 
-![Q2 National Traffic and Capacity Recovery](./sketches/q2_national_recovery.png)
+![Q2 National Traffic and Capacity Recovery](../sketches/q2_national_recovery.png)
 
 The line chart compares national passenger segments, available seats, and performed departures from 2015 to 2025, using 2019 as the baseline (index = 100).
 
@@ -188,7 +190,7 @@ This comparison illustrates how passenger demand, seating capacity, and flight f
 
 **Figure 2: State-level passenger recovery comparison**
 
-![Q2 State Recovery Comparison](./sketches/q2_state_recovery.png)
+![Q2 State Recovery Comparison](../sketches/q2_state_recovery.png)
 
 The chart compares passenger recovery across California, Florida, Texas, Georgia, and Illinois, with each state's 2019 passenger total normalized to 100.
 
@@ -196,7 +198,7 @@ The results show that recovery has varied geographically. Florida and Texas exce
 
 **Figure 3: State contribution to national passenger activity (2025)**
 
-![Q2 State Contribution](./sketches/q2_state_contribution.png)
+![Q2 State Contribution](../sketches/q2_state_contribution.png)
 
 The horizontal bar chart ranks states by their share of national departing passenger segments in 2025.
 
@@ -228,7 +230,7 @@ All recovery comparisons will use a consistent 2019 baseline of 100, allowing us
 
 **Data transformation:** Sum Class F *originating* passenger segments across airports in each state-year. Join same-year Census state population by two-letter state code; calculate `departing_segments_per_resident = passengers / population`. Compare the **50 states plus D.C.** only. Territories remain in raw traffic data but are excluded from the population-based ranking where comparable annual estimates are unavailable.
 
-**Sample:** [State-year activity and population sample](output/samples/q3_state_year_sample.csv).
+**Sample:** [State-year activity and population sample](../output/samples/q3_state_year_sample.csv).
 
 | state | year | passengers | population | departing_segments_per_resident |
 | --- | --- | --- | --- | --- |
@@ -250,7 +252,7 @@ flowchart LR
 *
 **Visualization sketch:**
 
-![Q3 State Population Comparison](./sketches/q3_state_population.png)
+![Q3 State Population Comparison](../sketches/q3_state_population.png)
 
 **Figure 1: Domestic passenger activity relative to state population (2025)**
 
@@ -320,8 +322,8 @@ flowchart TD
 
 **Processed data samples:** The two tables below are the data behind the default view (2025 vs. 2015).
 
-- Airports (20 rows): [q4_destinations_airport_year_sample.csv](output/samples/q4_destinations_airport_year_sample.csv), the 10 biggest gainers and the 10 biggest losers. The full airport-year table has every airport and every year, so the year selector reuses the same columns.
-- Nationwide, complete (11 rows): [q4_national_year_sample.csv](output/samples/q4_national_year_sample.csv), the header numbers.
+- Airports (20 rows): [q4_destinations_airport_year_sample.csv](../output/samples/q4_destinations_airport_year_sample.csv), the 10 biggest gainers and the 10 biggest losers. The full airport-year table has every airport and every year, so the year selector reuses the same columns.
+- Nationwide, complete (11 rows): [q4_national_year_sample.csv](../output/samples/q4_national_year_sample.csv), the header numbers.
 
 **Sample 1: Biggest gainers and losers in active nonstop destinations (2025 vs. 2015)**
 
@@ -368,7 +370,7 @@ flowchart TD
 
 **Figure 1: Change in active nonstop destinations, 2025 vs. 2015**
 
-![Q4 visualization sketch](./sketches/q4.jpeg)
+![Q4 visualization sketch](../sketches/q4.jpeg)
 
 **Proposed visualization (one view): diverging ranked bar chart.**
 
@@ -413,8 +415,8 @@ flowchart TD
 
 **Processed data samples:**
 
-- Tier-year (all 44 rows): [q5_group_year_sample.csv](output/samples/q5_group_year_sample.csv). This is the complete data behind the chart (11 years x 4 series); three years are shown below.
-- Airport-year tier assignments (15 rows): [q5_airport_year_tier_sample.csv](output/samples/q5_airport_year_tier_sample.csv). The full table assigns a tier to every airport in every year.
+- Tier-year (all 44 rows): [q5_group_year_sample.csv](../output/samples/q5_group_year_sample.csv). This is the complete data behind the chart (11 years x 4 series); three years are shown below.
+- Airport-year tier assignments (15 rows): [q5_airport_year_tier_sample.csv](../output/samples/q5_airport_year_tier_sample.csv). The full table assigns a tier to every airport in every year.
 
 **Sample: Tier shares of national passengers (2015, 2020, 2025)**
 
@@ -437,7 +439,7 @@ flowchart TD
 
 **Figure 1: Change in share of national passengers since 2015**
 
-![Q5 visualization sketch](./sketches/q5.jpeg)
+![Q5 visualization sketch](../sketches/q5.jpeg)
 
 **Proposed visualization (one view): line chart of the change in share of national passengers since 2015.**
 
@@ -491,9 +493,9 @@ flowchart TD
 
 **Processed data samples:**
 
-- View 1: [q6_airport_change_sample.csv](output/samples/q6_airport_change_sample.csv), all 71 airports drawn (the whole table is the data behind the scatterplot). Eight airports are shown below: the labeled outliers and the biggest drop.
-- View 2, airports: [q6_airport_delays_sample.csv](output/samples/q6_airport_delays_sample.csv), the 15 airports drawn by default (all 72 busy airports are in the full table). Cause columns are minutes per flight.
-- View 2, carriers (shown when the switch is set to carriers): [q6_carrier_delays_sample.csv](output/samples/q6_carrier_delays_sample.csv), all 14 carriers, same columns as the airport table.
+- View 1: [q6_airport_change_sample.csv](../output/samples/q6_airport_change_sample.csv), all 71 airports drawn (the whole table is the data behind the scatterplot). Eight airports are shown below: the labeled outliers and the biggest drop.
+- View 2, airports: [q6_airport_delays_sample.csv](../output/samples/q6_airport_delays_sample.csv), the 15 airports drawn by default (all 72 busy airports are in the full table). Cause columns are minutes per flight.
+- View 2, carriers (shown when the switch is set to carriers): [q6_carrier_delays_sample.csv](../output/samples/q6_carrier_delays_sample.csv), all 14 carriers, same columns as the airport table.
 
 **Sample 1: View 1, traffic change vs. on-time rate change (2018 vs. 2025)**
 
@@ -544,11 +546,11 @@ In the 71-airport sample, the on-time rate fell between 2018 and 2025 for 68 air
 
 **Figure 1: View 1, change in traffic vs. change in on-time rate (2018 vs. 2025)**
 
-![Q6 View 1 sketch](./sketches/q6_view1.jpeg)
+![Q6 View 1 sketch](../sketches/q6_view1.jpeg)
 
 **Figure 2: View 2, delay minutes per arriving flight by cause (2025)**
 
-![Q6 View 2 sketch](./sketches/q6_view2.jpeg)
+![Q6 View 2 sketch](../sketches/q6_view2.jpeg)
 
 Note: The "worst" annotations in the View 2 sketch (for example "May 2016" and "July 2020") are placeholder text. In the data, the worst month is the highest delay-minutes-per-flight month within 2025 only (for example EWR: May, 53.5 minutes per flight).
 
@@ -616,7 +618,7 @@ flowchart LR
 
 **Figure 1: Airport capacity versus connectivity (2025)**
 
-![Q7 Capacity vs Connectivity](./sketches/q7_capacity_connectivity.png)
+![Q7 Capacity vs Connectivity](../sketches/q7_capacity_connectivity.png)
 
 The scatterplot compares airports based on their available departing seats and number of unique nonstop destinations in 2025.
 
@@ -630,7 +632,7 @@ These differences help identify airports that may warrant further investigation.
 
 **Figure 2: Arrival delay history for Atlanta (2015–2025)**
 
-![Q7 ATL Arrival Delay History](./sketches/q7_atl_delay_history.png)
+![Q7 ATL Arrival Delay History](../sketches/q7_atl_delay_history.png)
 
 The line chart shows the average signed arrival delay at Atlanta (ATL) between 2015 and 2025.
 
