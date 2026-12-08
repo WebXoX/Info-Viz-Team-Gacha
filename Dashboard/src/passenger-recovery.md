@@ -848,20 +848,24 @@ requestAnimationFrame(() => { ruler.scrollTop = 10 * 24; });
 
 Recovery and traffic share measure different things. A location can return to its own 2019 level while still accounting for a small share of national traffic. Missing years are left blank. Recovery requires a positive 2019 total for the selected metric; previously selected locations without that baseline remain selected but are not plotted.
 
-## Conclusion
+## Key findings
 
 ```js
 {
-  const latest = national.find(d => d.year === 2025);
-  const recovered = fields.filter(m => index(latest?.[m.key], base?.[m.key]) >= 100).map(m => m.label.toLowerCase());
-  const below = fields.filter(m => { const v = index(latest?.[m.key], base?.[m.key]); return v !== null && v < 100; }).map(m => m.label.toLowerCase());
-  const text = [];
-  if (recovered.length) text.push(`By 2025, ${recovered.join(" and ")} had reached or exceeded their 2019 levels.`);
-  if (below.length) {
-    const names = below.join(" and ");
-    text.push(`${names[0].toUpperCase()}${names.slice(1)} remained below the 2019 baseline.`);
+  const p20 = national.find(d => d.year === 2020);
+  const p25 = national.find(d => d.year === 2025);
+  const passengers2020 = index(p20?.passengers, base?.passengers);
+  const passengers2025 = index(p25?.passengers, base?.passengers);
+  const seats2025 = index(p25?.seats, base?.seats);
+  const departures2025 = index(p25?.departures_performed, base?.departures_performed);
+
+  if ([passengers2020, passengers2025, seats2025, departures2025].every(Number.isFinite)) {
+    display(html`<ul>
+      <li>Passenger traffic in 2020 was ${passengers2020.toFixed(1)}% of its 2019 level.</li>
+      <li>By 2025, passenger traffic reached ${passengers2025.toFixed(1)}% of 2019, while available seats reached ${seats2025.toFixed(1)}%.</li>
+      <li>Performed departures reached ${departures2025.toFixed(1)}% of the 2019 level in 2025.</li>
+    </ul>`);
   }
-  if (text.length) display(html`<p>${text.join(" ")} The geographic comparisons show how recovery and traffic contribution can differ across locations.</p>`);
 }
 ```
 

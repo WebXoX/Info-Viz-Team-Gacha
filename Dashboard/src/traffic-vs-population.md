@@ -253,6 +253,17 @@ toc: false
     grid-template-columns: 1fr;
   }
 }
+.q3-details {
+  border-top: 1px solid #94a3b855;
+  margin: 12px 0;
+  padding-top: 8px;
+}
+
+.q3-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 </style>
 
 # Traffic vs. state population
@@ -419,7 +430,6 @@ const legend = html`<div class="q3-legend">
   <div class="q3-scale"><span>0</span><span>${rate(maxRate)}</span></div>
 </div>`;
 legend.querySelector(".q3-gradient").style.background = `linear-gradient(to right, ${d3.range(11).map(i => color(maxRate * i / 10)).join(",")})`;
-const findings = html`<div></div>`;
 const layout = html`<div class="q3-area">
   ${stats}
   <div class="q3-layout">
@@ -437,7 +447,6 @@ const layout = html`<div class="q3-area">
     </section>
     ${yearInput}
   </div>
-  ${findings}
 </div>`;
 display(layout);
 requestAnimationFrame(() => selectYear(2025));
@@ -544,12 +553,7 @@ const ratio = d3.sum(annual, d => d.passengers) / d3.sum(annual, d => d.populati
     .text(d => rate(d.rate));
   reference.attr("x1", x(ratio)).attr("x2", x(ratio))
     .attr("visibility", Number.isFinite(ratio) ? "visible" : "hidden");
-  const comparison = georgia && ratio > 0 ? `${d3.format("+.1f")(100 * (georgia.rate / ratio - 1))}% relative to the aggregate ratio` : "comparison unavailable";
-  findings.replaceChildren(html`<div>
-    <p><strong>Key findings (${year}).</strong> ${annual[0] ? `${names.get(annual[0].state)} leads with ${rate(annual[0].rate)} segments per resident.` : "No comparable records."}
-    ${georgia ? `Georgia ranks #${gaRank} of ${annual.length}, with ${rate(georgia.rate)} segments per resident (${comparison}).` : "Georgia has no comparable record."}</p>
-    <p class="q3-caption">The aggregate ratio covers ${annual.length} comparable state/DC records, not necessarily all 51 jurisdictions.</p>
-  </div>`);
+
 }
 const renderedYear = year;
 ```
@@ -580,11 +584,56 @@ const renderedYear = year;
 }
 ```
 
-<details class="defs">
+## Key findings
+
+```js
+{
+  const leader = annual[0];
+  const difference = georgia && ratio > 0
+    ? 100 * (georgia.rate / ratio - 1)
+    : null;
+  const list = html`<ul></ul>`;
+
+  if (leader) {
+    list.append(html`<li><strong>Highest passenger activity:</strong> ${names.get(leader.state)} leads in ${year} with ${rate(leader.rate)} departing passenger segments per resident.</li>`);
+  } else {
+    list.append(html`<li>No comparable records are available for ${year}.</li>`);
+  }
+
+  if (georgia) {
+    list.append(html`<li><strong>Georgia's position:</strong> Georgia ranks #${gaRank} among ${annual.length} comparable jurisdictions, with ${rate(georgia.rate)} segments per resident.</li>`);
+  } else {
+    list.append(html`<li>Georgia has no comparable record for ${year}.</li>`);
+  }
+
+  if (difference !== null) {
+    const direction = difference >= 0 ? "higher" : "lower";
+    list.append(html`<li><strong>Comparison with the aggregate:</strong> Georgia's ratio is ${Math.abs(difference).toFixed(1)}% ${direction} than the aggregate ratio of ${rate(ratio)}.</li>`);
+  }
+
+  list.append(html`<li><strong>Interpretation:</strong> Passenger activity includes visitors and connecting passengers, not just state residents.</li>`);
+  display(list);
+  display(html`<p class="q3-caption">The aggregate ratio covers ${annual.length} comparable state/DC records in ${year}, out of 51 jurisdictions.</p>`);
+}
+```
+
+<details class="q3-details">
 <summary>Methodology and references</summary>
-<p>BTS T-100 Domestic Segment Class F records were grouped by origin state and year and joined to same-year U.S. Census population estimates. The ratio is departing passenger segments divided by population. Missing or nonpositive population records and missing passenger totals are excluded. The aggregate ratio divides total comparable passenger segments by total comparable population.</p>
-<p>Passenger segments include visitors and connecting passengers, not just residents. The map and ranked bars share fixed scales across 2015–2025. Input: <code>q3_state_year.csv</code>. Boundaries: US Atlas via jsDelivr (requires network access).</p>
-<p><a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED">BTS T-100</a> · <a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census population estimates</a></p>
+
+BTS T-100 Domestic Segment Class F records were grouped by origin state and year. Departing passenger segments were summed across airports in each state and joined to same-year U.S. Census population estimates.
+
+**Calculation:** Segments per resident = state departing passenger segments / state population.
+
+Records with missing passenger totals or missing or nonpositive population are excluded. The aggregate ratio divides total comparable passenger segments by total comparable population.
+
+Passenger segments include visitors and connecting passengers, not just residents. The map and ranked bars use fixed scales across 2015–2025 for consistent comparisons.
+
+**Input:** `q3_state_year.csv` (2015–2025).
+
+**Geographic boundaries:** US Atlas via jsDelivr (requires network access).
+
+**References:** [BTS T-100](https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED) · [U.S. Census population estimates](https://www.census.gov/programs-surveys/popest.html).
+
 </details>
 
 <p class="page-credit">Views built by Joe Perinchery.</p>
