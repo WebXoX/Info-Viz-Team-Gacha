@@ -3,6 +3,258 @@ title: Traffic vs. state population
 toc: false
 ---
 
+<style>
+#observablehq-main {
+  max-width: 1450px;
+  margin: auto;
+  padding: 16px 24px;
+  overflow-anchor: none;
+}
+.q3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 5px 0;
+}
+
+.q3-stat {
+  background: var(--card, rgba(148, 163, 184, .08));
+  border: 1px solid var(--line, #94a3b855);
+  border-radius: 10px;
+  padding: 8px 12px;
+  line-height: 1.3;
+  min-width: 0;
+  font-family: var(--display, system-ui);
+}
+
+.q3-stat > div:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, currentColor);
+}
+
+.q3-number {
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.q3-small, .q3-caption {
+  font-size: 13px;
+  opacity: .85;
+  margin: 4px 0;
+}
+
+.q3-stat .q3-small {
+  margin: 2px 0 0;
+  line-height: 1.3;
+}
+
+#observablehq-main h2 {
+  margin-top: 28px;
+  padding-top: 16px;
+  margin-bottom: 8px;
+}
+
+#observablehq-main .page-summary {
+  margin-bottom: 12px;
+}
+
+#observablehq-main .defs {
+  margin-bottom: 14px;
+}
+
+.q3-year-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.q3-ruler {
+  position: relative;
+  width: 122px;
+}
+
+.q3-ruler-scroll {
+  height: 120px;
+  box-sizing: border-box;
+  padding: 48px 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, black 15%, black 85%, transparent);
+}
+
+.q3-ruler-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.q3-ruler-scroll:focus-visible {
+  outline: 2px solid #5285b8;
+  outline-offset: -2px;
+}
+
+.q3-year-tick {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  scroll-snap-align: center;
+  cursor: pointer;
+  font-size: 13px;
+  color: inherit;
+  opacity: .8;
+  font-variant-numeric: tabular-nums;
+}
+
+.q3-year-tick::after {
+  content: "";
+  width: 22px;
+  border-top: 2px solid currentColor;
+}
+
+.q3-year-tick.major::after {
+  width: 36px;
+  border-top-width: 3px;
+}
+
+.q3-year-tick.active {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.q3-year-tick.active::after {
+  border-color: var(--accent, #5285b8);
+}
+
+.q3-ruler::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 48px;
+  border-top: 4px solid var(--accent, #5285b8);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.q3-year-value {
+  min-width: 64px;
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.q3-year-hint {
+  font-size: 11px;
+  opacity: .7;
+}
+
+
+.q3-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 104px;
+  gap: 16px;
+  align-items: start;
+}
+.q3-area {
+  container-type: inline-size;
+}
+.q3-panel {
+  min-width: 0;
+}
+.q3-panel h3 {
+  margin: 6px 0;
+  font-size: 16px;
+}
+.q3-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.q3-panel [tabindex]:focus-visible {
+  outline: 2px solid var(--accent, #5285b8);
+}
+.q3-layout .q3-year-picker {
+  align-self: center;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+.q3-ruler {
+  width: 104px;
+}
+.q3-state {
+  margin-top: 8px;
+  min-height: 116px;
+}
+.q3-state .q3-grid {
+  margin-bottom: 0;
+}
+.q3-state .q3-stat {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+}
+.q3-state .q3-number {
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+}
+.q3-legend {
+  max-width: 340px;
+  margin: 4px 0;
+  font-size: 12px;
+}
+.q3-gradient {
+  height: 10px;
+  border-radius: 2px;
+}
+.q3-scale {
+  display: flex;
+  justify-content: space-between;
+}
+.q3-tooltip.site-tip {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  max-width: min(240px, calc(100vw - 16px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #94a3b8);
+  border-radius: 6px;
+  background: var(--card, var(--theme-background, white));
+  color: var(--theme-foreground, currentColor);
+  font: 13px/1.5 var(--display, system-ui);
+  box-shadow: 0 3px 12px #0002;
+}
+.q3-tooltip[hidden] {
+  display: none;
+}
+@container (max-width: 900px) {
+  .q3-layout {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+  .q3-map-panel {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 550px) {
+  .q3-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .q3-layout .q3-year-picker {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .q3-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
 # Traffic vs. state population
 
 <div class="rq" data-tier="r">
@@ -16,346 +268,323 @@ How does U.S. domestic departing passenger activity compare with state populatio
 <div class="page-summary">
 <span class="page-summary-label">Summary</span>
 
-This page compares the number of **departing passenger segments per resident** in each state, using a map and a ranked bar chart. Select a year from 2015 to 2025 and click a state to inspect its values.
+The map and ranked bars compare departing passenger segments per resident across states. Select a year and a state to inspect the underlying values.
 
-
-<p class="page-howto"><strong>How to use this page:</strong> move the year slider, then click a state on the map or a bar to see its details.</p>
+<p class="page-howto"><strong>How to use this page:</strong> scroll the year ruler to change year, and click a state or bar to inspect its details.</p>
 
 </div>
 
 <details class="defs">
 <summary><span class="defs-title">Definitions</span><span class="defs-hint">Click to see what each term on this page means and where the data comes from</span></summary>
 <div class="defs-body">
-
-- **Departing passenger segment:** One passenger carried on a nonstop domestic flight segment departing an airport in the state. Connecting passengers may be counted on multiple segments.
-- **Passengers per resident:** Departing passenger segments from airports in a state divided by that state's annual population. This does **not** measure the percentage of residents who flew.
-- **Geographic scope:** The 50 states and Washington, D.C.; territories are excluded because their population estimates are not part of this comparison.
-- **Source:** BTS T-100 Domestic Segment, scheduled passenger service (Class F), and U.S. Census annual state population estimates, 2015-2025.
-
+<ul>
+<li><strong>Departing passenger segment:</strong> One passenger carried on a nonstop domestic flight segment departing an airport in the state. Connecting travelers may count multiple times.</li>
+<li><strong>Segments per resident:</strong> Departing passenger segments divided by state population. This is not the percentage of residents who flew.</li>
+<li><strong>Geographic scope:</strong> 50 states and Washington, D.C.; territories excluded. Only comparable records enter the rankings and aggregate ratio.</li>
+<li><strong>Source:</strong> BTS T-100 Domestic Segment, Class F, and U.S. Census annual population estimates, 2015–2025.</li>
+</ul>
 </div>
 </details>
 
 ```js
-import {cssColor, seriesColors} from "./components/palette.js";
-```
-
-<style>
-  .q3-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 14px 0;
-  }
-
-  .q3-stat {
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 14px;
-  }
-
-  .q3-stat-label {
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  .q3-stat-value {
-    font-size: 24px;
-    font-weight: 650;
-    margin-top: 5px;
-  }
-
-  .q3-note {
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  @media (max-width: 650px) {
-    .q3-summary { grid-template-columns: 1fr; }
-  }
-</style>
-
-```js
 import * as d3 from "npm:d3";
 import {feature} from "npm:topojson-client@3";
+import {cssColor} from "./components/palette.js";
 
 const records = await FileAttachment("./data/q3_state_year.csv").csv({typed: true});
-// Public US Atlas boundary file. Requires internet access in the viewer's browser.
 const atlas = await d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json");
-
-const fipsToCode = {
-  "01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO",
-  "09":"CT","10":"DE","11":"DC","12":"FL","13":"GA","15":"HI",
-  "16":"ID","17":"IL","18":"IN","19":"IA","20":"KS","21":"KY",
-  "22":"LA","23":"ME","24":"MD","25":"MA","26":"MI","27":"MN",
-  "28":"MS","29":"MO","30":"MT","31":"NE","32":"NV","33":"NH",
-  "34":"NJ","35":"NM","36":"NY","37":"NC","38":"ND","39":"OH",
-  "40":"OK","41":"OR","42":"PA","44":"RI","45":"SC","46":"SD",
-  "47":"TN","48":"TX","49":"UT","50":"VT","51":"VA","53":"WA",
-  "54":"WV","55":"WI","56":"WY"
+const fips = {
+  "01":"AL", "02":"AK", "04":"AZ", "05":"AR", "06":"CA", "08":"CO",
+  "09":"CT", "10":"DE", "11":"DC", "12":"FL", "13":"GA", "15":"HI",
+  "16":"ID", "17":"IL", "18":"IN", "19":"IA", "20":"KS", "21":"KY",
+  "22":"LA", "23":"ME", "24":"MD", "25":"MA", "26":"MI", "27":"MN",
+  "28":"MS", "29":"MO", "30":"MT", "31":"NE", "32":"NV", "33":"NH",
+  "34":"NJ", "35":"NM", "36":"NY", "37":"NC", "38":"ND", "39":"OH",
+  "40":"OK", "41":"OR", "42":"PA", "44":"RI", "45":"SC", "46":"SD",
+  "47":"TN", "48":"TX", "49":"UT", "50":"VT", "51":"VA", "53":"WA",
+  "54":"WV", "55":"WI", "56":"WY"
 };
-
-const stateFeatures = feature(atlas, atlas.objects.states).features
-  .map(d => ({...d, code: fipsToCode[String(d.id).padStart(2, "0")]}))
+const features = feature(atlas, atlas.objects.states).features
+  .map(d => ({...d, code: fips[String(d.id).padStart(2, "0")]}))
   .filter(d => d.code);
-
-const stateNames = new Map(stateFeatures.map(d => [d.code, d.properties.name]));
-const years = [...new Set(records.map(d => +d.year).filter(Number.isFinite))].sort((a,b) => a-b);
-const validStates = new Set(Object.values(fipsToCode));
-
-// Normalize numerical columns and respect the documented 50 states + DC scope.
-const stateRows = records
-  .map(d => ({
-    ...d,
-    year: +d.year,
-    state: String(d.state || "").trim().toUpperCase(),
-    passengers: d.passengers === "" || d.passengers == null ? NaN : +d.passengers,
-    population: d.population === "" || d.population == null ? NaN : +d.population
-  }))
-  .filter(d => validStates.has(d.state));
-
-const numberFormat = d3.format(",.0f");
-const rateFormat = d3.format(".2f");
-```
-
-## Explore passenger activity per resident
-
-```js
-const year = view(Inputs.range(d3.extent(years), {
-  label: "Year",
-  value: years.includes(2025) ? 2025 : d3.max(years),
-  step: 1
-}));
-
+const names = new Map(features.map(d => [d.code, d.properties.name]));
+const rows = records.filter(d => names.has(d.state) && Number.isFinite(d.passengers)
+  && Number.isFinite(d.population) && d.population > 0)
+  .map(d => ({...d, rate: d.passengers / d.population}));
+const number = d3.format(",.0f");
+const rate = d3.format(".2f");
+const maxRate = d3.scaleLinear().domain([0, d3.max(rows, d => d.rate) || 1]).nice().domain()[1];
+const color = d3.scaleSequential(d3.interpolateLab(cssColor("--viz-seq-lo"), cssColor("--viz-seq-hi")))
+  .domain([0, maxRate]);
 const selectedState = Mutable("GA");
 function chooseState(code) {
-  if (validStates.has(code)) selectedState.value = code;
+  selectedState.value = code;
 }
 ```
 
 ```js
-const annual = stateRows
-  .filter(d => d.year === year && Number.isFinite(d.passengers) && Number.isFinite(d.population) && d.population > 0)
-  .map(d => ({...d, rate: d.passengers / d.population}));
+const yearInput = html`<div class="q3-year-picker">
+  <div class="q3-ruler">
+    <div class="q3-ruler-scroll" tabindex="0" role="slider" aria-label="Year"
+      aria-orientation="vertical" aria-valuemin="2015" aria-valuemax="2025" aria-valuenow="2025">
+      ${d3.range(2015, 2026).map(y => html`<div class=${`q3-year-tick ${y % 5 === 0 ? "major" : ""}`} aria-hidden="true">${y}</div>`)}
+    </div>
+  </div>
+  <div><div class="q3-year-value">2025</div><div class="q3-year-hint">Scroll to change year</div></div>
+</div>`;
+const ruler = yearInput.querySelector(".q3-ruler-scroll");
+const yearLabel = yearInput.querySelector(".q3-year-value");
+const yearTicks = [...ruler.children];
+yearInput.value = 2025;
+yearTicks[10].classList.add("active");
 
-const stateByCode = new Map(annual.map(d => [d.state, d]));
-const maxRate = d3.max(annual, d => d.rate) || 1;
-const color = d3.scaleSequential(d3.interpolateLab(cssColor("--viz-seq-lo"), cssColor("--viz-seq-hi"))).domain([0, maxRate]);
+function selectYear(y) {
+  y = Math.max(2015, Math.min(2025, y));
+  ruler.scrollTop = (y - 2015) * 24;
+  updateYear();
+}
+
+function updateYear() {
+  const y = Math.max(2015, Math.min(2025, 2015 + Math.round(ruler.scrollTop / 24)));
+  yearLabel.textContent = y;
+  ruler.setAttribute("aria-valuenow", y);
+  yearTicks.forEach((tick, i) => tick.classList.toggle("active", i === y - 2015));
+  if (yearInput.value !== y) {
+    yearInput.value = y;
+    yearInput.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+}
+
+// Redraw after scrolling settles.
+let scrollTimer;
+ruler.onscroll = () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(updateYear, 100);
+};
+yearTicks.forEach((tick, i) => tick.onclick = () => selectYear(2015 + i));
+ruler.onkeydown = event => {
+  const y = yearInput.value;
+  const next = {ArrowUp: y - 1, ArrowDown: y + 1, Home: 2015, End: 2025}[event.key];
+  if (next !== undefined) {
+    event.preventDefault();
+    selectYear(next);
+  }
+};
+
+const year = Generators.input(yearInput);
+invalidation.then(() => clearTimeout(scrollTimer));
 ```
 
 ## Passenger activity relative to state population
 
-The map and bar chart compare **the same ratio** for every state in the selected year. Darker states and longer bars represent more departing passenger segments per resident, not a higher share of residents who flew.
+Both charts use departing passenger segments divided by population. The color and numerical scales are fixed across all years. States in the neutral grid color have no comparable data.
 
 ```js
-const topState = [...annual].sort((a, b) => d3.descending(a.rate, b.rate))[0];
-const georgia = stateByCode.get("GA");
-const gaRank = georgia ? 1 + annual.filter(d => d.rate > georgia.rate).length : null;
-const usRatio = d3.sum(annual, d => d.passengers) / d3.sum(annual, d => d.population);
-const stats = html`<div class="q3-summary">
-  <div class="q3-stat"><div class="q3-stat-label">Highest segments per resident</div><div class="q3-stat-value">${topState ? `${topState.state} · ${rateFormat(topState.rate)}` : "N/A"}</div></div>
-  <div class="q3-stat"><div class="q3-stat-label">Georgia's state rank</div><div class="q3-stat-value">${gaRank ? `#${gaRank} of ${annual.length}` : "N/A"}</div></div>
-  <div class="q3-stat"><div class="q3-stat-label">National ratio (50 states + D.C.)</div><div class="q3-stat-value">${Number.isFinite(usRatio) ? rateFormat(usRatio) : "N/A"}</div></div>
-</div>`;
-display(stats);
-```
-
-### Map: Passenger segments per resident
-
-Click any state to select it; the bar chart and details section update together. Alaska and Hawaii are shown using the Albers USA projection's insets.
-
-```js
-const mapWidth = 920;
-const mapHeight = 590;
-const projection = d3.geoAlbersUsa().fitSize([mapWidth - 20, mapHeight - 30], {
-  type: "FeatureCollection", features: stateFeatures
-});
-const path = d3.geoPath(projection);
-
-const mapWrap = document.createElement("div");
-mapWrap.style.position = "relative";
-mapWrap.style.maxWidth = "920px";
+const stats = html`<div class="q3-grid"></div>`;
+const details = html`<div class="q3-stat q3-state"></div>`;
 const mapSvg = d3.create("svg")
-  .attr("viewBox", `0 0 ${mapWidth} ${mapHeight}`)
-  .style("max-width", "100%")
-  .style("height", "auto");
-
-const mapTip = document.createElement("div");
-mapTip.className = "site-tip";
-Object.assign(mapTip.style, {
-  position: "absolute", pointerEvents: "none", display: "none",
-  zIndex: "10", maxWidth: "230px"
+  .attr("viewBox", "0 0 640 400")
+  .attr("aria-label", "US state passenger segments per resident");
+const projection = d3.geoAlbersUsa().fitExtent([[8, 8], [632, 392]], {
+  type: "FeatureCollection", features
 });
-
-function placeMapTip(event) {
-  const rect = mapWrap.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
-  const tipW = mapTip.offsetWidth || 180;
-  const left = Math.max(0, Math.min(rect.width - tipW, x + 12));
-  mapTip.style.left = `${left}px`;
-  mapTip.style.top = `${Math.max(0, y - 18)}px`;
-}
-
-mapSvg.append("g")
+const mapPaths = mapSvg.append("g")
   .selectAll("path")
-  .data(stateFeatures)
+  .data(features)
   .join("path")
-  .attr("d", path)
-  .attr("fill", d => {
-    const item = stateByCode.get(d.code);
-    return item ? color(item.rate) : cssColor("--viz-grid");
-  })
-  .attr("stroke", d => d.code === selectedState ? cssColor("--viz-ink") : cssColor("--viz-surface"))
-  .attr("stroke-width", d => d.code === selectedState ? 3 : 1)
-  .attr("cursor", "pointer")
+  .attr("d", d3.geoPath(projection))
   .attr("tabindex", 0)
   .attr("role", "button")
-  .attr("aria-label", d => `Select ${d.properties.name}`)
-  .on("click", (event, d) => chooseState(d.code))
-  .on("keydown", (event, d) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault(); chooseState(d.code);
-    }
-  })
-  .on("pointerenter pointermove", (event, d) => {
-    const item = stateByCode.get(d.code);
-    mapTip.innerHTML = "";
-    const lines = [d.properties.name,
-      item ? `${rateFormat(item.rate)} segments / resident` : "No comparable data",
-      item ? `Passengers: ${numberFormat(item.passengers)}` : "",
-      item ? `Population: ${numberFormat(item.population)}` : ""
-    ].filter(Boolean);
-    for (const line of lines) {
-      const div = document.createElement("div");
-      div.textContent = line;
-      mapTip.append(div);
-    }
-    mapTip.style.display = "block";
-    placeMapTip(event);
-  })
-  .on("pointerleave", () => { mapTip.style.display = "none"; });
-
-mapWrap.append(mapSvg.node(), mapTip);
-display(mapWrap);
-```
-
-```js
-const legend = document.createElement("div");
-legend.style.maxWidth = "420px";
-legend.style.margin = "8px 0 18px";
-const legendLabel = document.createElement("div");
-legendLabel.textContent = `Passenger segments per resident · ${year}`;
-legendLabel.style.fontSize = "13px";
-const gradient = document.createElement("div");
-Object.assign(gradient.style, {
-  height: "14px", borderRadius: "4px",
-  background: `linear-gradient(to right, ${d3.range(11).map(i => color(maxRate*i/10)).join(",")})`
-});
-const scaleLabels = document.createElement("div");
-Object.assign(scaleLabels.style, {display:"flex", justifyContent:"space-between",fontSize:"12px"});
-const lo = document.createElement("span"); lo.textContent = "0";
-const hi = document.createElement("span"); hi.textContent = rateFormat(maxRate);
-scaleLabels.append(lo,hi);
-legend.append(legendLabel,gradient,scaleLabels);
-display(legend);
-```
-
-### Top 15 states: Ranked comparison
-
-The bars rank states by departing passenger segments per resident in the selected year. Click a bar to select that state on the map. Georgia remains selectable even if it is outside the top 15.
-
-```js
-const topStates = [...annual].sort((a,b) => d3.descending(a.rate,b.rate)).slice(0,15);
-const barW = 880, barH = 530;
-const barMargin = {top:20,right:95,bottom:60,left:115};
-const barX = d3.scaleLinear().domain([0,d3.max(topStates,d=>d.rate)||1])
-  .nice().range([barMargin.left,barW-barMargin.right]);
-const barY = d3.scaleBand().domain(topStates.map(d=>d.state))
-  .range([barMargin.top,barH-barMargin.bottom]).padding(0.18);
+  .attr("cursor", "pointer");
 
 const barSvg = d3.create("svg")
-  .attr("viewBox",`0 0 ${barW} ${barH}`)
-  .style("max-width","100%").style("height","auto");
-
-barSvg.append("g").attr("transform",`translate(0,${barH-barMargin.bottom})`)
-  .call(d3.axisBottom(barX).ticks(6));
-barSvg.append("g").attr("transform",`translate(${barMargin.left},0)`)
-  .call(d3.axisLeft(barY).tickFormat(d=>`${d} · ${stateNames.get(d)||d}`));
-barSvg.append("text").attr("x",(barMargin.left+barW-barMargin.right)/2)
-  .attr("y",barH-10).attr("text-anchor","middle")
-  .attr("font-size",13).attr("fill","currentColor")
-  .text("Departing passenger segments per resident");
-
-barSvg.append("g").selectAll("rect")
-  .data(topStates).join("rect")
-  .attr("x",barMargin.left)
-  .attr("y",d=>barY(d.state))
-  .attr("width",d=>barX(d.rate)-barMargin.left)
-  .attr("height",barY.bandwidth())
-  .attr("fill",d=>d.state===selectedState?cssColor("--viz-s3"):color(d.rate))
-  .attr("stroke",d=>d.state===selectedState?cssColor("--viz-ink"):"none")
-  .attr("cursor","pointer")
-  .on("click",(event,d)=>chooseState(d.state))
-  .append("title")
-  .text(d=>`${stateNames.get(d.state)||d} (${year})\n${rateFormat(d.rate)} segments per resident\nPassengers: ${numberFormat(d.passengers)}\nPopulation: ${numberFormat(d.population)}`);
-
-barSvg.append("g").selectAll("text")
-  .data(topStates).join("text")
-  .attr("x",d=>barX(d.rate)+6)
-  .attr("y",d=>barY(d.state)+barY.bandwidth()/2)
-  .attr("dominant-baseline","middle")
-  .attr("font-size",12).attr("fill","currentColor")
-  .text(d=>rateFormat(d.rate));
-
-display(barSvg.node());
-```
-
-### Selected state details
-
-```js
-const current = stateByCode.get(selectedState);
-const summary = document.createElement("div");
-summary.className = "card";
-const heading = document.createElement("h3");
-heading.textContent = `${stateNames.get(selectedState) || selectedState} (${selectedState}) · ${year}`;
-summary.append(heading);
-for (const line of current ? [
-  `Departing passenger segments: ${numberFormat(current.passengers)}`,
-  `Population: ${numberFormat(current.population)}`,
-  `Segments per resident: ${rateFormat(current.rate)}`
-] : ["No comparable data available for this state and year."]) {
-  const p = document.createElement("p"); p.textContent = line; summary.append(p);
-}
-display(summary);
-```
-
-## Key findings
-
-```js
-const gaCompared = georgia && Number.isFinite(usRatio)
-  ? (georgia.rate > usRatio ? "above" : georgia.rate < usRatio ? "below" : "equal to")
-  : null;
-const differencePct = georgia && usRatio > 0
-  ? 100 * (georgia.rate / usRatio - 1)
-  : null;
-const topName = topState ? (stateNames.get(topState.state) || topState.state) : "Unknown";
-const gaMessage = georgia
-  ? `Georgia recorded **${rateFormat(georgia.rate)} departing passenger segments per resident** in ${year}, placing **#${gaRank} among ${annual.length} states and D.C.** It is ${gaCompared} the national ratio of ${rateFormat(usRatio)} (${differencePct >= 0 ? "+" : ""}${d3.format(".1f")(differencePct)}%).`
-  : `Georgia has no comparable record for ${year}.`;
-const findings = html`<div>
-  <p><strong>Highest ratio.</strong> ${topName} (${topState?.state || ""}) ranks first in ${year}, with ${topState ? rateFormat(topState.rate) : "N/A"} departing passenger segments per resident.</p>
-  <p>${gaMessage.replaceAll("**", "")}</p>
-  <p><strong>How to interpret it.</strong> This ratio describes airport activity relative to resident population. It includes travelers who live elsewhere and passengers connecting through airports in the state; it is not a measure of how frequently residents fly.</p>
+  .attr("viewBox", "0 0 420 440")
+  .attr("aria-label", "Top 15 states by passenger segments per resident");
+const x = d3.scaleLinear().domain([0, maxRate]).range([42, 365]);
+const y = d3.scaleBand().domain(d3.range(15)).range([12, 402]).padding(.22);
+barSvg.append("g")
+  .attr("transform", "translate(0,402)")
+  .call(d3.axisBottom(x).ticks(5))
+  .attr("font-size", 13);
+const bars = barSvg.append("g");
+const reference = barSvg.append("line")
+  .attr("y1", 8)
+  .attr("y2", 402)
+  .attr("stroke", "currentColor")
+  .attr("stroke-dasharray", "4 4")
+  .attr("pointer-events", "none");
+const legend = html`<div class="q3-legend">
+  <div>Segments per resident</div>
+  <div class="q3-gradient"></div>
+  <div class="q3-scale"><span>0</span><span>${rate(maxRate)}</span></div>
 </div>`;
-display(findings);
+legend.querySelector(".q3-gradient").style.background = `linear-gradient(to right, ${d3.range(11).map(i => color(maxRate * i / 10)).join(",")})`;
+const findings = html`<div></div>`;
+const layout = html`<div class="q3-area">
+  ${stats}
+  <div class="q3-layout">
+    <section class="q3-panel q3-map-panel">
+      <h3>Geographic distribution</h3>
+      ${mapSvg.node()}
+      ${legend}
+      <p class="q3-caption">Figure 1a. Passenger segments per resident.</p>
+      ${details}
+    </section>
+    <section class="q3-panel">
+      <h3>Top 15 states</h3>
+      ${barSvg.node()}
+      <p class="q3-caption">Figure 1b. Segments per resident. Dashed line: aggregate ratio.</p>
+    </section>
+    ${yearInput}
+  </div>
+  ${findings}
+</div>`;
+display(layout);
+requestAnimationFrame(() => selectYear(2025));
+
+const tip = html`<div class="site-tip q3-tooltip" hidden></div>`;
+document.body.append(tip);
+function hideTip() {
+  tip.hidden = true;
+}
+function showTip(event, code, row, year) {
+  const target = event.currentTarget.getBoundingClientRect();
+  const keyboard = event.type === "focus";
+  const px = keyboard ? target.left + target.width / 2 : event.clientX;
+  const py = keyboard ? target.top : event.clientY;
+  tip.replaceChildren(html`<div>
+    <strong>${names.get(code)} (${code}) · ${year}</strong><br>
+    ${row ? html`<span>Departing passengers: ${number(row.passengers)}<br>
+    Population: ${number(row.population)}<br>
+    Segments per resident: ${rate(row.rate)}</span>` : "No comparable data"}
+  </div>`);
+  tip.hidden = false;
+  const left = Math.max(8, Math.min(px + 12, window.innerWidth - tip.offsetWidth - 8));
+  const top = py - tip.offsetHeight - 8;
+  tip.style.left = `${left}px`;
+  tip.style.top = `${Math.max(8, Math.min(top >= 8 ? top : py + 12, window.innerHeight - tip.offsetHeight - 8))}px`;
+}
+function keyboardSelect(event, code) {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    chooseState(code);
+  }
+}
+window.addEventListener("scroll", hideTip, true);
+invalidation.then(() => {
+  window.removeEventListener("scroll", hideTip, true);
+  tip.remove();
+});
 ```
 
-## How the data was prepared
+```js
+const annual = rows.filter(d => d.year === year).sort((a, b) => b.rate - a.rate);
+const byCode = new Map(annual.map(d => [d.state, d]));
+const topStates = annual.slice(0, 15);
+const georgia = byCode.get("GA");
+const gaRank = georgia ? 1 + annual.filter(d => d.rate > georgia.rate).length : null;
+const ratio = d3.sum(annual, d => d.passengers) / d3.sum(annual, d => d.population);
+```
 
-BTS T-100 domestic scheduled passenger-service (Class F) departures were grouped by **origin state and year**. Departing passenger segments were summed across airports in each state and joined to same-year U.S. Census population figures. The calculation shown in both charts is:
+```js
+{
+  hideTip();
+  stats.replaceChildren();
+  const cards = [
+    ["Highest state ratio", annual[0] ? `${annual[0].state} · ${rate(annual[0].rate)}` : "N/A"],
+    ["Georgia's rank", gaRank ? `#${gaRank} of ${annual.length}` : "N/A"],
+    [`Aggregate ratio (${annual.length} states/DC)`, Number.isFinite(ratio) ? rate(ratio) : "N/A"]
+  ];
+  for (const [label, value] of cards) {
+    stats.append(html`<div class="q3-stat"><div>${label}</div><div class="q3-number">${value}</div></div>`);
+  }
+  mapPaths.attr("fill", d => byCode.has(d.code) ? color(byCode.get(d.code).rate) : cssColor("--viz-grid"))
+    .attr("aria-label", d => `${names.get(d.code)}, ${byCode.has(d.code) ? rate(byCode.get(d.code).rate) + " segments per resident" : "no data"}`)
+    .on("click", (event, d) => chooseState(d.code))
+    .on("keydown", (event, d) => keyboardSelect(event, d.code))
+    .on("pointerenter pointermove focus", (event, d) => showTip(event, d.code, byCode.get(d.code), year))
+    .on("pointerleave blur", hideTip);
 
-`Passengers per resident = State departing passenger segments / State population`
+  const groups = bars.selectAll("g.state-bar")
+    .data(topStates, d => d.state)
+    .join(enter => {
+      const g = enter.append("g").attr("class", "state-bar");
+      g.append("rect");
+      g.append("text").attr("class", "code");
+      g.append("text").attr("class", "value");
+      return g;
+    })
+    .attr("transform", (d, i) => `translate(0,${y(i)})`);
+  groups.select("rect")
+    .attr("x", x(0))
+    .attr("width", d => x(d.rate) - x(0))
+    .attr("height", y.bandwidth())
+    .attr("tabindex", 0)
+    .attr("role", "button")
+    .attr("cursor", "pointer")
+    .attr("aria-label", d => `${names.get(d.state)}, ${rate(d.rate)} segments per resident`)
+    .on("click", (event, d) => chooseState(d.state))
+    .on("keydown", (event, d) => keyboardSelect(event, d.state))
+    .on("pointerenter pointermove focus", (event, d) => showTip(event, d.state, d, year))
+    .on("pointerleave blur", hideTip);
+  groups.select("text.code")
+    .attr("x", 35)
+    .attr("y", y.bandwidth() / 2)
+    .attr("dominant-baseline", "middle")
+    .attr("text-anchor", "end")
+    .attr("font-size", 13)
+    .attr("fill", "currentColor")
+    .text(d => d.state);
+  groups.select("text.value")
+    .attr("x", d => x(d.rate) + 6)
+    .attr("y", y.bandwidth() / 2)
+    .attr("dominant-baseline", "middle")
+    .attr("font-size", 13)
+    .attr("fill", "currentColor")
+    .text(d => rate(d.rate));
+  reference.attr("x1", x(ratio)).attr("x2", x(ratio))
+    .attr("visibility", Number.isFinite(ratio) ? "visible" : "hidden");
+  const comparison = georgia && ratio > 0 ? `${d3.format("+.1f")(100 * (georgia.rate / ratio - 1))}% relative to the aggregate ratio` : "comparison unavailable";
+  findings.replaceChildren(html`<div>
+    <p><strong>Key findings (${year}).</strong> ${annual[0] ? `${names.get(annual[0].state)} leads with ${rate(annual[0].rate)} segments per resident.` : "No comparable records."}
+    ${georgia ? `Georgia ranks #${gaRank} of ${annual.length}, with ${rate(georgia.rate)} segments per resident (${comparison}).` : "Georgia has no comparable record."}</p>
+    <p class="q3-caption">The aggregate ratio covers ${annual.length} comparable state/DC records, not necessarily all 51 jurisdictions.</p>
+  </div>`);
+}
+const renderedYear = year;
+```
 
-The processed file is `q3_state_year.csv`. Records with missing passenger totals, missing population, or nonpositive population are not plotted. The map and ranked bars use the same selected-year data and preserve state values when a different state is highlighted.
+```js
+{
+  mapPaths
+    .attr("stroke", d => d.code === selectedState ? cssColor("--viz-ink") : cssColor("--viz-surface"))
+    .attr("stroke-width", d => d.code === selectedState ? 3 : 1)
+    .attr("aria-pressed", d => d.code === selectedState);
+  bars.selectAll("rect")
+    .attr("fill", d => d.state === selectedState ? cssColor("--viz-s3") : color(d.rate))
+    .attr("stroke", d => d.state === selectedState ? cssColor("--viz-ink") : "none")
+    .attr("aria-pressed", d => d.state === selectedState);
+  const current = byCode.get(selectedState);
+  const rank = current ? 1 + annual.filter(d => d.rate > current.rate).length : null;
+  const values = [
+    ["Departing passengers", current ? number(current.passengers) : "N/A"],
+    ["Population", current ? number(current.population) : "N/A"],
+    ["Segments / resident", current ? rate(current.rate) : "N/A"]
+  ];
+  const grid = html`<div class="q3-grid"></div>`;
+  for (const [label, value] of values) {
+    grid.append(html`<div class="q3-stat"><div>${label}</div><div class="q3-number">${value}</div></div>`);
+  }
+  details.replaceChildren(html`<strong>${names.get(selectedState)} (${selectedState}) · ${renderedYear}</strong>`, grid,
+    html`<div class="q3-caption">${rank ? `Rank #${rank} of ${annual.length}` : "No comparable data"}${rank > 15 ? " · outside top 15" : ""}</div>`);
+}
+```
+
+<details class="defs">
+<summary>Methodology and references</summary>
+<p>BTS T-100 Domestic Segment Class F records were grouped by origin state and year and joined to same-year U.S. Census population estimates. The ratio is departing passenger segments divided by population. Missing or nonpositive population records and missing passenger totals are excluded. The aggregate ratio divides total comparable passenger segments by total comparable population.</p>
+<p>Passenger segments include visitors and connecting passengers, not just residents. The map and ranked bars share fixed scales across 2015–2025. Input: <code>q3_state_year.csv</code>. Boundaries: US Atlas via jsDelivr (requires network access).</p>
+<p><a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED">BTS T-100</a> · <a href="https://www.census.gov/programs-surveys/popest.html">U.S. Census population estimates</a></p>
+</details>
 
 <p class="page-credit">Views built by Joe Perinchery.</p>
