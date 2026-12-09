@@ -54,7 +54,7 @@ npm run build      # or: build the static site into Dashboard/dist/
 | `pipeline/` | Python scripts that download and aggregate the On-Time data and build the Q4-Q7 tables. See [`pipeline/README.md`](pipeline/README.md) |
 | `Domestic Segment data/`, `On-Time Performance/`, `Census Data/` | Raw data: full Census files, and one sample file of each BTS dataset (stored with Git LFS) |
 | `output/samples/` | 100-row extracts of the processed tables, linked from the Milestone 2 report |
-| `milestones/` | Reports from Milestones 2, 3 and 4 |
+| `milestones/` | Reports from Milestones 1 to 4 |
 | `sketches/` | Milestone 2 hand sketches |
 
 ## Data sources
@@ -112,7 +112,7 @@ Each milestone's code is kept on its own branch and marked with a tag.
 
 | Milestone | Report | Code version |
 |---|---|---|
-| 1. Proposal | Submitted as a PDF through the course site. It had no code and is not in this repository | none (the repository starts at commit `ebceda1`) |
+| 1. Proposal | [`milestones/milestone-1.pdf`](milestones/milestone-1.pdf) (problem statement, domain questions and planned datasets; no code) | none (the repository starts at commit `ebceda1`) |
 | 2. Data handling and sketches | [`milestones/milestone-2.md`](milestones/milestone-2.md) | branch [`data-processing`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/data-processing), tag `milestone-2`, commit `b35ba0b` |
 | 3. First D3 visualizations | [`milestones/milestone-3.md`](milestones/milestone-3.md) | branch [`milestone-3`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-3), tag `milestone-3`, commit `48d4665` |
 | 4. Final dashboard and summary | [`milestones/milestone-4/Team8_Gacha_Milestone4_Summary.pdf`](milestones/milestone-4/Team8_Gacha_Milestone4_Summary.pdf) (source: `index.html`, rebuilt with `render.sh`) | branch [`milestone-4`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-4), tag `milestone-4`, commit `8a2decd` |
