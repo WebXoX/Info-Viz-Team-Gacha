@@ -8,7 +8,7 @@ This repository holds our whole project: data processing, the interactive D3 das
 | What | Where |
 |---|---|
 | **Live dashboard** | <https://webxox.github.io/Info-Viz-Team-Gacha/> |
-| **Final summary (Milestone 4)** | [`milestones/milestone-4/Team8_Gacha_Milestone4_Summary.pdf`](milestones/milestone-4/Team8_Gacha_Milestone4_Summary.pdf) |
+| **Final summary (Milestone 5)** | [`milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf`](milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf) |
 | **Dashboard code** | [`Dashboard/`](Dashboard/) (Observable Framework and D3) |
 | **Data processing** | [`Gacha_EDA_DATA_PREP.ipynb`](Gacha_EDA_DATA_PREP.ipynb) and [`pipeline/`](pipeline/) |
 | **Previous milestones** | [Milestones](#milestones) below |
@@ -54,7 +54,7 @@ npm run build      # or: build the static site into Dashboard/dist/
 | `pipeline/` | Python scripts that download and aggregate the On-Time data and build the Q4-Q7 tables. See [`pipeline/README.md`](pipeline/README.md) |
 | `Domestic Segment data/`, `On-Time Performance/`, `Census Data/` | Raw data: full Census files, and one sample file of each BTS dataset (stored with Git LFS) |
 | `output/samples/` | 100-row extracts of the processed tables, linked from the Milestone 2 report |
-| `milestones/` | Reports from Milestones 1 to 4 |
+| `milestones/` | Reports from Milestones 1, 2, 3 and 5 |
 | `sketches/` | Milestone 2 hand sketches |
 
 ## Data sources
@@ -115,8 +115,8 @@ Each milestone's code is kept on its own branch and marked with a tag.
 | 1. Proposal | [`milestones/milestone-1.pdf`](milestones/milestone-1.pdf) (problem statement, domain questions and planned datasets; no code) | none (the repository starts at commit `ebceda1`) |
 | 2. Data handling and sketches | [`milestones/milestone-2.md`](milestones/milestone-2.md) | branch [`data-processing`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/data-processing), tag `milestone-2`, commit `b35ba0b` |
 | 3. First D3 visualizations | [`milestones/milestone-3.md`](milestones/milestone-3.md) | branch [`milestone-3`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-3), tag `milestone-3`, commit `48d4665` |
-| 4. Final dashboard and summary | [`milestones/milestone-4/Team8_Gacha_Milestone4_Summary.pdf`](milestones/milestone-4/Team8_Gacha_Milestone4_Summary.pdf) (source: `index.html`, rebuilt with `render.sh`) | branch [`milestone-4`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-4), tag `milestone-4`, commit `8a2decd` |
-| 5. Final repository | this README | branch `main` |
+| 4. Final dashboard | No separate report: the deliverable was the dashboard itself | branch [`milestone-4`](https://github.com/WebXoX/Info-Viz-Team-Gacha/tree/milestone-4), tag `milestone-4`, commit `8a2decd` |
+| 5. Final summary and repository | [`milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf`](milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf) (source: `index.html`, rebuilt with `render.sh`) and this README | branch `main` |
 
 The main changes between milestones are described in each report. Milestone 3 fixed the processing definitions flagged in the Milestone 2 feedback ([details](pipeline/README.md#changes-since-milestone-2)). Milestone 4 gave every page one visual style and one layout, added a homepage with an abstract, and moved the pages to descriptive URLs (for example `/q4` became `/nonstop-routes`).
 
