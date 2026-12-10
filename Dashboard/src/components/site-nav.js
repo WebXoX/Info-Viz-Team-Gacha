@@ -15,8 +15,8 @@ if (button && drawer) {
 
   const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
   for (const a of drawer.querySelectorAll("a")) {
-    const target = new URL(a.href, location.href).pathname.replace(/\.html$/, "");
-    if (target === here) a.setAttribute("aria-current", "page");
+    const target = new URL(a.href, location.href);
+    if (!target.hash && target.pathname.replace(/\.html$/, "") === here) a.setAttribute("aria-current", "page");
   }
 
   const focusables = () => [...drawer.querySelectorAll("a[href], button")];

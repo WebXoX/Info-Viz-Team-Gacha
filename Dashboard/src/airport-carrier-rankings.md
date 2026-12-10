@@ -44,24 +44,34 @@ toc: false
   .q1-table { width: 100%; max-width: none; border-collapse: collapse; font: 13px/1.4 var(--display); }
   .q1-table th, .q1-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
   .q1-table button { width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-  .q1-table button:hover:not(:disabled) { text-decoration: underline; }
-  .q1-table button:disabled { opacity: .65; cursor: default; }
+  .q1-table button:hover:not([aria-disabled="true"]) { text-decoration: underline; }
+  .q1-table button[aria-disabled="true"] { cursor: default; }
+  .q1-table button.q1-selected { color: var(--accent); }
   .q1-details { margin: 10px 0; padding: 8px 0; border-top: 1px solid var(--line); }
   .q1-details summary { cursor: pointer; font-family: var(--display); font-weight: 650; }
   .q1-top-one { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 2px; font-size: 13px; font-weight: normal; }
-  .q1-top-one span { display: block; }
   .q1-details[open] .q1-top-one { display: none; }
-  .q1-scroll { overflow-x: auto; }
-  .q1-full-scroll { max-height: 360px; overflow: auto; }
+  #observablehq-main .q1-specialization-heading { margin-top: 1.35rem; padding-top: .9rem; }
+  .q1-full-scroll {
+    max-height: min(320px, 55vh);
+    overflow-x: auto;
+    overflow-y: scroll;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .q1-full-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
   #observablehq-main .q1-caption { font-size: 13px; color: var(--muted); margin: 6px 0; }
   .q1-chart-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
   .q1-chart-layout .q1-year-picker { flex-direction: column; gap: 4px; text-align: center; }
   .q1-plot { position: relative; overflow-x: auto; min-width: 0; }
+  .q1-plot .site-tip { box-sizing: border-box; width: max-content; }
   .q1-plot svg { display: block; width: 100%; min-width: 550px; height: auto; }
   .q1-plot [tabindex]:focus { outline: 2px solid currentColor; }
   @media (max-width: 650px) {
-    .q1-controls .q1-search { flex: 1 1 100%; }
     .q1-top-one { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .q1-controls .q1-search { flex: 1 1 100%; }
     .q1-chart-layout { grid-template-columns: minmax(0, 1fr); }
     .q1-chart-layout .q1-year-picker { flex-direction: row; justify-content: center; }
   }
@@ -80,7 +90,7 @@ Which U.S. domestic airports and carriers move the most passengers, freight, mai
 <div class="page-summary">
 <span class="page-summary-label">Summary</span>
 
-The top-five table names the national leaders in each traffic type for any year from 2015 to 2025. The ranking chart then compares up to five airports or carriers across those traffic types, to show which ones specialize.
+The table lists all ranked airports or carriers for each traffic type in the selected year. The comparison chart shows volumes or national ranks for up to five airports or carriers across those traffic types.
 
 <p class="page-howto"><strong>How to use this page:</strong> choose airports or carriers, click an entry in the table (or search) to add it to the chart, and scroll the year ruler next to the chart to change the year.</p>
 
@@ -132,7 +142,7 @@ function topFive(rows, measure) {
     .slice(0, 5);
 }
 
-const airportSelection = Mutable(airports.filter(d => d.year === 2025 && ["ATL", "LAX", "MEM"].includes(d.airport)).map(d => d.airport_id));
+const airportSelection = Mutable(airports.filter(d => d.year === 2025 && ["ATL", "ANC", "SDF", "MEM"].includes(d.airport)).map(d => d.airport_id));
 const carrierSelection = Mutable(carriers.filter(d => d.year === 2025 && ["WN", "FX", "5X"].includes(d.carrier_code)).map(d => d.carrier_id));
 
 function setAirports(ids) { airportSelection.value = ids; }
@@ -228,66 +238,74 @@ function remove(id) {
 ## 1. Transportation leadership
 
 ```js
-const leaders = measures.map(m => topFive(yearData, m));
-```
-
-```js
-// Keep the table open/closed state.
-const topDetails = html`<details class="q1-details" open><summary></summary><div></div></details>`;
-display(topDetails);
+const trafficTableHeading = html`<summary></summary>`;
+const trafficTableScroll = html`<div class="q1-full-scroll" tabindex="0" role="region" aria-label="Traffic totals"></div>`;
+const trafficTableHint = html`<p class="q1-caption"></p>`;
+display(html`<div>${modeInput}<details class="q1-details" open>
+  ${trafficTableHeading}${trafficTableScroll}${trafficTableHint}
+</details></div>`);
 ```
 
 ```js
 {
-  const preview = html`<span class="q1-top-one"></span>`;
+  const columns = measures.map(measure => yearData
+    .filter(row => hasRank(row, measure))
+    .sort((a, b) => a[measure.rank] - b[measure.rank]));
+  const rowCount = d3.max(columns, column => column.length) ?? 0;
   const table = html`<table class="q1-table"><thead></thead><tbody></tbody></table>`;
-  const header = html`<tr><th>Position</th></tr>`;
-
-  for (const [i, measure] of measures.entries()) {
-    const leader = leaders[i][0];
-    const label = leader ? code(leader) : "N/A";
-    const value = leader ? `${compact(leader[measure.value]).replace("G", "B")} ${measure.unit}` : "";
-    preview.append(html`<span>${measure.label}<br><strong>${label}</strong> ${value}</span>`);
-    header.append(html`<th>${measure.label} (${measure.unit})</th>`);
+  const header = html`<tr><th scope="col">Position</th></tr>`;
+  for (const measure of measures) {
+    header.append(html`<th scope="col">${measure.label} (${measure.unit})</th>`);
   }
   table.tHead.append(header);
 
-  for (let i = 0; i < 5; i++) {
-    const tr = html`<tr><th>${i + 1}</th></tr>`;
-    for (const [j, measure] of measures.entries()) {
-      const row = leaders[j][i];
-      const cell = html`<td>N/A</td>`;
+  for (let position = 0; position < rowCount; position++) {
+    const tr = html`<tr><th scope="row">${number(position + 1)}</th></tr>`;
+    for (const [index, measure] of measures.entries()) {
+      const cell = html`<td></td>`;
+      const row = columns[index][position];
       if (row) {
         const id = row[idField];
-        const rank = row[measure.rank];
-        const value = compact(row[measure.value]).replace("G", "B");
-        const rankLabel = rank !== i + 1 ? `(#${rank})` : "";
-        const button = html`<button><strong>${code(row)}</strong> · ${value} ${rankLabel}</button>`;
-        button.title = `${code(row)}: rank ${rank}, ${number(row[measure.value])} ${measure.unit}`;
-        button.disabled = selectedIds.includes(id) || selectedIds.length >= 5;
-        button.onclick = () => add(id);
-        cell.replaceChildren(button);
+        const isSelected = selectedIds.includes(id);
+        const button = html`<button type="button"><strong>${code(row)}</strong> · ${number(row[measure.value])}</button>`;
+        button.classList.toggle("q1-selected", isSelected);
+        if (isSelected || selectedIds.length >= 5) {
+          button.setAttribute("aria-disabled", "true");
+        } else {
+          button.onclick = () => add(id);
+        }
+        cell.append(button);
       }
       tr.append(cell);
     }
     table.tBodies[0].append(tr);
   }
 
-  topDetails.querySelector("summary").replaceChildren(`Table 1. Top five ${entityType}, ${year}`, preview);
-  const caption = html`<p class="q1-caption">k = thousand, M = million, B = billion. Click an entry to compare it. Hover for exact values and national ranks.</p>`;
-  const names = measures.map((measure, i) => `${measure.label}: ${leaders[i][0] ? code(leaders[i][0]) : "N/A"}`);
-  const findings = html`<p><strong>Leaders in ${year}:</strong> ${names.join("; ")}.</p>`;
-  topDetails.lastElementChild.replaceChildren(html`<div class="q1-scroll">${table}</div>`, caption, findings);
+  const preview = html`<span class="q1-top-one"></span>`;
+  for (const [index, measure] of measures.entries()) {
+    const leader = columns[index][0];
+    preview.append(html`<span>${measure.label}<br>${leader
+      ? html`<strong>${code(leader)}</strong> · ${number(leader[measure.value])} ${measure.unit}`
+      : "N/A"}</span>`);
+  }
+  trafficTableHeading.replaceChildren(`Table 1. Ranked ${entityType} by traffic type, ${year}`, preview);
+  trafficTableHint.textContent = selectedIds.length >= 5
+    ? "Remove a selection to add another."
+    : "Click an entry to add it to the chart.";
+  const {scrollTop, scrollLeft} = trafficTableScroll;
+  trafficTableScroll.replaceChildren(table);
+  trafficTableScroll.scrollTop = scrollTop;
+  trafficTableScroll.scrollLeft = scrollLeft;
 }
 ```
 
-## 2. Transportation specialization
+<h2 id="2-transportation-specialization" class="q1-specialization-heading">2. Transportation specialization</h2>
 
 ```js
 const searchArea = html`<div class="q1-search"></div>`;
 const searchResults = html`<div class="q1-selection"></div>`;
 const selectionArea = html`<div class="q1-selection"></div>`;
-display(html`<div><div class="q1-controls">${modeInput}${searchArea}</div>${searchResults}</div>`);
+display(html`<div><div class="q1-controls">${searchArea}</div>${searchResults}</div>`);
 ```
 
 ```js
@@ -319,57 +337,111 @@ display(html`<div><div class="q1-controls">${modeInput}${searchArea}</div>${sear
 ```
 
 ```js
+const chartViewInput = Inputs.radio(["Volume", "Rankings"], {label: "Chart view", value: "Volume"});
+const chartView = Generators.input(chartViewInput);
 const chartArea = html`<div class="q1-plot"></div>`;
-display(html`<div><div class="q1-chart-layout">${chartArea}${yearInput}</div>${selectionArea}</div>`);
+display(html`<div>${chartViewInput}<div class="q1-chart-layout">${chartArea}${yearInput}</div>${selectionArea}</div>`);
 requestAnimationFrame(() => selectYear(2025));
 ```
 
 ```js
 {
   const width = 1000, height = 360;
-  const margin = {top: 25, right: 45, bottom: 85, left: 65};
+  const showRank = chartView === "Rankings";
+  const margin = {top: 25, right: showRank ? 45 : 65, bottom: 85, left: showRank ? 65 : 80};
   const x = d3.scalePoint().domain(measures.map(m => m.label)).range([margin.left, width - margin.right]);
-  const ranks = selectedRows.flatMap(row => measures.filter(m => hasRank(row, m)).map(m => row[m.rank]));
-  const y = d3.scaleLinear().domain([1, Math.max(10, d3.max(ranks) || 10)]).range([margin.top, height - margin.bottom]);
-  const ticks = [...new Set([1, ...y.ticks(8).filter(d => d >= 1 && Number.isInteger(d))])];
-  const svg = d3.create("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("aria-label", `National rankings for ${year}`);
+  const maxRank = d3.max(selectedRows, row =>
+    d3.max(measures, measure => hasRank(row, measure) ? row[measure.rank] : undefined));
+  const rankScale = d3.scaleLinear().domain([1, Math.max(10, maxRank ?? 1)])
+    .range([margin.top, height - margin.bottom]);
+  const scales = new Map(measures.map(measure => [
+    measure.label,
+    d3.scaleLinear()
+      .domain([0, d3.max(data, row => row[measure.value]) || 1])
+      .nice(4)
+      .range([height - margin.bottom, margin.top])
+  ]));
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("aria-label", `${showRank ? "National rankings" : "Traffic volumes"} for ${year}`);
   const tip = html`<div class="site-tip" hidden></div>`;
   function showTip(event, content) {
     const box = chartArea.getBoundingClientRect();
-    const target = event.type === "focus" ? event.currentTarget.getBoundingClientRect() : {left: event.clientX, top: event.clientY};
+    const target = event.type === "focus"
+      ? event.currentTarget.getBoundingClientRect()
+      : {left: event.clientX, right: event.clientX, top: event.clientY, bottom: event.clientY};
+    const gap = event.type === "focus" ? 10 : 34;
+    const inset = 4;
+
     tip.replaceChildren(content);
+    tip.style.maxWidth = `${Math.min(285, chartArea.clientWidth - 2 * inset)}px`;
     tip.hidden = false;
-    tip.style.left = `${Math.max(0, Math.min(target.left - box.left + chartArea.scrollLeft + 14, chartArea.scrollWidth - 240))}px`;
-    tip.style.top = `${target.top - box.top + 14}px`;
+    const {width, height} = tip.getBoundingClientRect();
+    const maxLeft = chartArea.clientWidth - width - inset;
+    const maxTop = chartArea.clientHeight - height - inset;
+    const right = target.right - box.left + gap;
+    const left = target.left - box.left - width - gap;
+    const below = target.bottom - box.top + gap;
+    const above = target.top - box.top - height - gap;
+
+    const x = right <= maxLeft ? right : left >= inset ? left : target.left - box.left;
+    const y = below <= maxTop ? below : above >= inset ? above : target.top - box.top - height / 2;
+    tip.style.left = `${chartArea.scrollLeft + Math.max(inset, Math.min(x, maxLeft))}px`;
+    tip.style.top = `${Math.max(inset, Math.min(y, maxTop))}px`;
   }
   function hideTip() { tip.hidden = true; }
 
-  svg.append("g").selectAll("line").data(ticks).join("line")
-    .attr("x1", margin.left).attr("x2", width - margin.right)
-    .attr("y1", y).attr("y2", y).attr("stroke", "currentColor").attr("opacity", 0.12);
+  if (showRank) {
+    const ticks = [1, ...rankScale.ticks(8).filter(tick => tick > 1 && Number.isInteger(tick))];
+    svg.append("g").selectAll("line").data(ticks).join("line")
+      .attr("x1", margin.left).attr("x2", width - margin.right)
+      .attr("y1", rankScale).attr("y2", rankScale).attr("stroke", "currentColor").attr("opacity", 0.12);
+    svg.append("g").attr("transform", `translate(0,${height - margin.bottom})`).call(d3.axisBottom(x));
+    svg.append("g").attr("transform", `translate(${margin.left},0)`)
+      .call(d3.axisLeft(rankScale).tickValues(ticks).tickFormat(d3.format("d")));
+    svg.append("text").attr("transform", "translate(15,150) rotate(-90)")
+      .attr("text-anchor", "middle").attr("fill", "currentColor").attr("font-size", 12)
+      .text("National rank (1 = highest)");
+  } else {
+    for (const measure of measures) {
+      svg.append("g")
+        .attr("transform", `translate(${x(measure.label)},0)`)
+        .call(d3.axisLeft(scales.get(measure.label)).ticks(4)
+          .tickFormat(value => compact(value).replace("G", "B")));
+    }
+    const labels = new Map(measures.map(measure => [measure.label, `${measure.label} (${measure.unit})`]));
+    svg.append("g")
+      .attr("transform", `translate(0,${height - margin.bottom})`)
+      .call(d3.axisBottom(x).tickSize(0).tickPadding(9).tickFormat(label => labels.get(label)))
+      .call(axis => axis.select(".domain").remove());
+  }
 
-  svg.append("g").attr("transform", `translate(0,${height - margin.bottom})`).call(d3.axisBottom(x));
-  svg.append("g").attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(d3.format("d")));
-  svg.append("text").attr("transform", "translate(15,150) rotate(-90)").attr("text-anchor", "middle").attr("fill", "currentColor").attr("font-size", 12).text("National rank (1 = highest)");
-
-  const line = d3.line().defined(d => d.valid).x(d => x(d.label)).y(d => y(d.rank));
+  const pointY = point => showRank ? rankScale(point.rank) : scales.get(point.label)(point.value);
+  const line = d3.line().defined(d => d.valid).x(d => x(d.label)).y(pointY);
   const legend = svg.append("g").attr("transform", `translate(${margin.left},${height - 25})`);
 
+  let hasPoints = false;
   selectedRows.forEach((row, i) => {
     const index = selectedIds.indexOf(row[idField]);
     const color = colors[index];
-    const points = measures.map(m => ({label: m.label, rank: row[m.rank], value: row[m.value], unit: m.unit, valid: hasRank(row, m)}));
+    const points = measures.map(m => ({
+      label: m.label,
+      rank: hasRank(row, m) ? row[m.rank] : null,
+      value: row[m.value],
+      unit: m.unit,
+      valid: showRank ? hasRank(row, m) : Number.isFinite(row[m.value]) && row[m.value] >= 0
+    }));
+    const visiblePoints = points.filter(d => d.valid);
+    hasPoints ||= visiblePoints.length > 0;
     const shape = d3.symbol().type(shapes[index]).size(95);
 
     svg.append("path").datum(points).attr("d", line).attr("fill", "none")
       .attr("stroke", color).attr("stroke-width", 2.5).attr("stroke-dasharray", dashes[index]);
 
-    const markers = svg.append("g").selectAll("path").data(points.filter(d => d.valid)).join("path")
+    const markers = svg.append("g").selectAll("path").data(visiblePoints).join("path")
       .attr("d", shape).attr("fill", color).attr("tabindex", 0)
-      .attr("transform", d => `translate(${x(d.label)},${y(d.rank)})`)
-      .attr("aria-label", d => `${code(row)}, ${d.label}, rank ${d.rank}, ${number(d.value)} ${d.unit}`);
+      .attr("transform", d => `translate(${x(d.label)},${pointY(d)})`)
+      .attr("aria-label", d => `${code(row)}, ${d.label}, ${number(d.value)} ${d.unit}${d.rank === null ? "" : `, national rank ${d.rank}`}`);
     markers
-      .on("pointerenter pointermove focus", (event, d) => showTip(event, html`<strong>${code(row)}</strong>, ${d.label}<br>National rank #${d.rank}<br>${number(d.value)} ${d.unit}`))
+      .on("pointerenter pointermove focus", (event, d) => showTip(event, html`<strong>${code(row)}</strong>, ${d.label}<br>${number(d.value)} ${d.unit}${d.rank === null ? "" : html`<br>National rank #${d.rank}`}`))
       .on("pointerleave blur", hideTip);
 
     const item = legend.append("g").attr("transform", `translate(${i * 180},0)`);
@@ -378,12 +450,12 @@ requestAnimationFrame(() => selectYear(2025));
     item.append("text").attr("x", 34).attr("y", 4).attr("font-size", 12).attr("fill", "currentColor").text(code(row));
   });
 
-  if (!ranks.length) svg.append("text").attr("x", width / 2).attr("y", height / 2).attr("text-anchor", "middle").attr("fill", "currentColor").text("Select entities with ranked traffic.");
+  if (!hasPoints) svg.append("text").attr("x", width / 2).attr("y", height / 2).attr("text-anchor", "middle").attr("fill", "currentColor").text(showRank ? "Select entities with ranked traffic." : "Select entities with available traffic data.");
   chartArea.replaceChildren(svg.node(), tip);
 }
 ```
 
-<p class="q1-caption">Figure 1. National ${entityType} rankings in ${year}. Lines connect traffic categories, not years. The rank axis adjusts to the selected entities. Hover markers for exact values; missing and nonpositive measurements are omitted.</p>
+<p class="q1-caption">Figure 1. ${chartView === "Rankings" ? "National rankings" : "Traffic volumes"} for selected ${entityType} in ${year}. ${chartView === "Rankings" ? "Rank 1 is highest. The axis adjusts to the selected entities." : "Each category uses its own scale, held constant across years within airport or carrier mode. Compare values on the same axis."} Hover or focus on a marker for the exact value and rank when available.</p>
 
 ```js
 html`<p><strong>Selected comparison:</strong> ${selectedRows.map(row => {
@@ -394,48 +466,14 @@ html`<p><strong>Selected comparison:</strong> ${selectedRows.map(row => {
 }).join("; ") || "No selected records for this year"}.</p>`
 ```
 
-```js
-const fullDetails = html`<details class="q1-details"><summary></summary><div class="q1-full-scroll"></div></details>`;
-display(fullDetails);
-```
-
-```js
-{
-  fullDetails.querySelector("summary").textContent = `View complete rankings (${yearData.length} records, ${year})`;
-  const rows = yearData.slice().sort((a, b) => (a.passengers_rank || Infinity) - (b.passengers_rank || Infinity));
-  const table = html`<table class="q1-table"><thead></thead><tbody></tbody></table>`;
-  const header = html`<tr><th>Code</th><th>ID</th></tr>`;
-  for (const measure of measures) {
-    header.append(html`<th>${measure.label} (${measure.unit})</th>`, html`<th>Rank</th>`);
-  }
-  table.tHead.append(header);
-
-  for (const row of rows) {
-    const tr = html`<tr><td>${code(row)}</td><td>${row[idField]}</td></tr>`;
-    for (const measure of measures) {
-      const value = row[measure.value] == null ? "N/A" : number(row[measure.value]);
-      const rank = hasRank(row, measure) ? row[measure.rank] : "N/A";
-      tr.append(html`<td>${value}</td>`, html`<td>${rank}</td>`);
-    }
-    table.tBodies[0].append(tr);
-  }
-  const scroll = fullDetails.lastElementChild;
-  const previousTop = scroll.scrollTop;
-  const previousLeft = scroll.scrollLeft;
-  scroll.replaceChildren(table);
-  scroll.scrollTop = previousTop;
-  scroll.scrollLeft = previousLeft;
-}
-```
-
 ## Key findings
 
-Who led each traffic type in 2015 and in 2025 (airports or carriers, following the choice above):
+The 2019 and 2025 comparisons show how traffic volumes can change even when the leader stays the same.
 
 ```js
 {
   const list = html`<ul></ul>`;
-  const firstYear = data.filter(d => d.year === 2015);
+  const firstYear = data.filter(d => d.year === 2019);
   const lastYear = data.filter(d => d.year === 2025);
   for (const measure of measures) {
     const first = topFive(firstYear, measure)[0];
@@ -446,17 +484,18 @@ Who led each traffic type in 2015 and in 2025 (airports or carriers, following t
     }
     const firstValue = compact(first[measure.value]).replace("G", "B");
     const lastValue = compact(last[measure.value]).replace("G", "B");
-    list.append(html`<li><strong>${measure.label}:</strong> ${first[codeField]} (${firstValue} ${measure.unit}) led in 2015; ${last[codeField]} (${lastValue} ${measure.unit}) led in 2025.</li>`);
+    const change = last[idField] === first[idField]
+      ? `${last[codeField]} led in both years, from ${firstValue} ${measure.unit} in 2019 to ${lastValue} ${measure.unit} in 2025.`
+      : `${first[codeField]} led in 2019 with ${firstValue} ${measure.unit}, and ${last[codeField]} led in 2025 with ${lastValue} ${measure.unit}.`;
+    list.append(html`<li><strong>${measure.label}:</strong> ${change}</li>`);
   }
   display(list);
 }
 ```
 
-The national rankings show that aviation leadership is specialized rather than uniform. In the supplied 2025 data, ATL leads departing passenger activity, ANC leads freight, and SDF leads mail. Among carriers, WN leads passengers and estimated payload, FX leads freight, and 5X leads mail. The contrast between passenger and cargo rankings demonstrates that a high rank in one transportation category does not imply a high rank in another.
+National rank and volume answer different planning questions. Atlanta stayed first for departing passengers even as its traffic fell from 47.6 million segments in 2019 to 44.3 million in 2025, a 7% decline. FedEx also stayed first in domestic freight while its reported volume fell from 11.54 billion to 7.94 billion pounds, a 31% decline. Rank helps identify the largest operations in each category. Volume shows how much traffic those operations actually handled.
 
-Leadership also changes over time: MEM led airport freight from 2015 through 2024 before ANC moved ahead in 2025. Estimated payload tends to follow passenger rankings because the calculation assigns a standard weight of 200 lb to each passenger segment, although freight and mail can change that ordering. These findings describe reported domestic departing activity, not international operations, unique travelers, or aircraft payload capacity.
-
-
+The freight lead changed as volumes moved in opposite directions. Anchorage rose from third to first as its freight volume grew from 1.75 billion to 3.06 billion pounds. Memphis fell from first to second as its volume dropped from 4.35 billion to 2.83 billion pounds. Changes in carrier schedules or cargo routing could help explain the shift. Testing those explanations would require looking at which carriers and routes contributed to the change.
 
 ## How the data was prepared
 
@@ -464,7 +503,7 @@ Leadership also changes over time: MEM led airport freight from 2015 through 202
 <summary>Methodology and references</summary>
 <p>Data: <a href="https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED" target="_blank" rel="noopener">BTS T-100 Domestic Segment</a>, US carriers, 2015-2025. The two input files aggregate traffic by departure airport and year or by carrier and year. Both include all service classes represented in the supplied all-classes aggregations.</p>
 <p>Estimated payload (lb) = 200 × passengers + freight (lb) + mail (lb). The 200 lb passenger weight including baggage follows the standard used for T-100 passenger ton-mile calculations in <a href="https://www.law.cornell.edu/cfr/text/14/291.45" target="_blank" rel="noopener">14 CFR § 291.45</a>; individual flight weights were not measured.</p>
-<p>Ranks are precomputed in the supplied CSVs. Selection and year filtering do not recalculate the national ranking population. The top-five table shows five records per measure; if supplied ranks contain ties, the position column is the display position and differing ranks are shown beside the code.</p>
+<p>Ranks are precomputed in the supplied CSVs. Selection and year filtering do not recalculate the national ranking population. Each table column lists the supplied amounts in national rank order. The Position column numbers the displayed entries and gives tied records separate rows.</p>
 <p><strong>Input files:</strong> <code>data/q1_airports_year_all_classes.csv</code> and <code>data/q1_carriers_year.csv</code>.</p>
 </details>
 
@@ -473,7 +512,7 @@ Leadership also changes over time: MEM led airport freight from 2015 through 202
 <ul>
 <li>Only the two existing datasets are used. Individual service-class comparisons and airport-carrier relationships are outside this page's scope.</li>
 <li>Airport IDs and carrier IDs distinguish entities even when codes are reused; the search operates on the selected year's records. Missing years remain unavailable rather than being filled with zero.</li>
-<li>Nonpositive measurements and missing ranks are omitted from the plotted lines. The exact preprocessing tie rule should be checked before submission.</li>
+<li>Missing and negative measurements are omitted from the volume chart. Reported zeros appear at the base of their axes. The exact preprocessing tie rule should be checked before submission.</li>
 <li>2025 reporting completeness should be verified against the source. Unusually large mail values, including SDF's reported 2025 value, are retained as supplied and do not establish the causes of changes.</li>
 <li>Estimated payload is a simplified weight estimate, not a direct measure of available capacity. Passenger segments are not unique travelers.</li>
 </ul>

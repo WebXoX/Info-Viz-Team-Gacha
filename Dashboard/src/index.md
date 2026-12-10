@@ -18,7 +18,7 @@ const AUTHORS = [
 
 # Bigger, wider, later <span>U.S. domestic aviation, 2015-2025</span>
 
-<p class="hero-sub">How air travel inside the U.S. came back from 2020, where the growth went, and what it did to on-time arrivals.</p>
+<p class="hero-sub">How U.S. domestic air travel recovered after 2020, where the network grew, and how on-time performance changed.</p>
 
 ${html`<div class="authors">${AUTHORS.map((a) => html`<div class="author"><strong>${a.name}</strong><a href="mailto:${a.email}">${a.email}</a><span class="sep">|</span><a href=${a.linkedin} target="_blank" rel="noopener">LinkedIn</a></div>`)}</div>`}
 
@@ -54,24 +54,26 @@ ${html`<div class="authors">${AUTHORS.map((a) => html`<div class="author"><stron
     <rect x="76" y="149" width="20" height="6" rx="3" fill="color-mix(in srgb, var(--accent) 55%, #000)"/>
   </svg>
   <ol class="pulls">
-    <li class="pull" data-tier="r"><span class="capsule-ball" aria-hidden="true">R</span><span><strong>Bigger</strong><span class="what">Passengers at 103% of 2019, on 97% of the flights</span></span></li>
-    <li class="pull" data-tier="sr"><span class="capsule-ball" aria-hidden="true">SR</span><span><strong>Wider</strong><span class="what">23% more nonstop routes than in 2015</span></span></li>
-    <li class="pull" data-tier="ssr"><span class="capsule-ball" aria-hidden="true">SSR</span><span><strong>Later</strong><span class="what">On-time arrivals fell at 68 of 71 busy airports</span></span></li>
+    <li class="pull" data-tier="r"><span class="capsule-ball" aria-hidden="true">R</span><span><strong>Bigger</strong><span class="what">2025 passenger traffic reached 103% of 2019 levels on 97% of the departures</span></span></li>
+    <li class="pull" data-tier="sr"><span class="capsule-ball" aria-hidden="true">SR</span><span><strong>Wider</strong><span class="what">23% more active nonstop routes in 2025 than in 2015</span></span></li>
+    <li class="pull" data-tier="ssr"><span class="capsule-ball" aria-hidden="true">SSR</span><span><strong>Later</strong><span class="what">The on-time arrival rate fell at 68 of 71 busy airports from 2018 to 2025</span></span></li>
   </ol>
 </div>
 </div>
 
-<div class="abstract" id="abstract">
+<section class="home-section abstract" aria-labelledby="abstract">
 
-## Abstract
+<h2 id="abstract">Abstract</h2>
 
-U.S. domestic air travel collapsed in 2020 and has since recovered, but national totals hide where the traffic went and what it did to the system. Airline network planners, airport operators and government planners need both answers. **What we did:** we combined eleven years (2015-2025) of BTS T-100 flight-segment data, BTS on-time records and Census state populations, and built interactive D3 views that move from the national picture to states, airports, routes, airport groups and delays. **What we found:** passenger traffic passed its 2019 level in 2023 on more seats but fewer flights. The network got wider, with 23% more active nonstop routes, and growth spread beyond the 2015 large hubs to airports such as Nashville and Austin. Reliability did not keep pace: the on-time arrival rate fell at 68 of 71 busy airports, and a late incoming aircraft is the most common delay cause. **In short,** domestic flying came back bigger and wider, but later.
+Airline network planners, airport operators, and public agencies use traffic, connectivity, and reliability to understand how well the domestic aviation network serves travelers. We ask how those three measures changed as travel recovered from the 2020 collapse and where national trends hide differences between airports.
 
-</div>
+We combined BTS flight-segment data, BTS on-time records, and U.S. Census population estimates for 2015–2025. Passenger traffic passed its 2019 level in 2023 with more seats and fewer departures. By 2025, the network had 23% more active nonstop routes than in 2015, and growth extended beyond the 2015 large hubs to airports including Nashville and Austin. On-time arrival rates fell at 68 of 71 busy airports between 2018 and 2025. Each measure answers a different planning question about how much service is available, where it goes, and how reliably it operates.
 
-## Research questions
+</section>
 
-The seven questions follow the story in three parts. Each page has the charts, a short summary and the key findings; the **Menu** button at the top left opens them from anywhere.
+<section class="home-section" aria-labelledby="research-questions">
+
+<h2 id="research-questions">Research questions</h2>
 
 <div class="rq-groups">
   <section class="rq-group" data-tier="r">
@@ -90,7 +92,7 @@ The seven questions follow the story in three parts. Each page has the charts, a
     </ol>
   </section>
   <section class="rq-group" data-tier="ssr">
-    <h3><span class="rarity">SSR</span> Reliability <small>what it cost</small></h3>
+    <h3><span class="rarity">SSR</span> Reliability <small>how service performed</small></h3>
     <ol class="rq-list">
       <li><a href="./on-time-performance"><span class="capsule-ball" aria-hidden="true">6</span><span class="rq-topic">On-time performance</span><span class="rq-text">Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?</span></a></li>
       <li><a href="./capacity-vs-connectivity"><span class="capsule-ball" aria-hidden="true">7</span><span class="rq-topic">Capacity vs. connectivity</span><span class="rq-text">Where do seat capacity and the number of nonstop destinations suggest a potential mismatch?</span></a></li>
@@ -98,7 +100,31 @@ The seven questions follow the story in three parts. Each page has the charts, a
   </section>
 </div>
 
-## Data
+</section>
+
+<section class="home-section" aria-labelledby="team-and-ai">
+
+<h2 id="team-and-ai">Team contributions and AI disclosure</h2>
+
+### Workload distribution
+
+- **Joe Perinchery** collected the data, built the preprocessing and exploratory analysis notebook, designed and built Questions 1–3 and the first version of Question 7, and handled GitHub Pages deployment.
+- **Ronak Pradhan** built the data pipeline and designed and built Questions 4–6. He aligned Question 7 and the notebook with the shared route definition, led the Milestone 4 site redesign, and wrote the project summary.
+- **Both teammates** developed the proposal and research questions, reviewed each other’s pages, and contributed to the milestone reports.
+
+### AI disclosure
+
+Joe used OpenAI ChatGPT. Ronak used Anthropic Claude through Claude Code. During data preparation and visualization development, AI helped debug Python and D3, check that the notebook followed the written definitions, implement chart interactions, and set up Observable Framework. During the Milestone 4 redesign, Claude Code wrote much of the layout and styling from requirements the team set and reviewed.
+
+AI also helped draft and edit dashboard and report text from the team’s findings and review milestone drafts against the requirements. For this homepage revision after Milestone 4, OpenAI Codex helped reorganize the page, edit the abstract, and adapt these statements from the project documentation. The team chose the research questions, datasets, and analytical definitions, designed the initial views, and checked the reported figures against the data.
+
+[Full workload and AI disclosure in the project README](https://github.com/WebXoX/Info-Viz-Team-Gacha#who-built-what)
+
+</section>
+
+<section class="home-section" aria-labelledby="data">
+
+<h2 id="data">Data</h2>
 
 <ul class="data-list">
   <li><a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4%20Pn44vr45" target="_blank" rel="noopener"><strong>BTS T-100 Domestic Segment (U.S. carriers), 2015-2025</strong></a>: passengers, seats, departures, freight, mail and routes. Used on every page.</li>
@@ -107,3 +133,5 @@ The seven questions follow the story in three parts. Each page has the charts, a
 </ul>
 
 **Tools:** Python (pandas) for data preparation, D3.js and Observable Framework for the visualizations. Source code: [github.com/WebXoX/Info-Viz-Team-Gacha](https://github.com/WebXoX/Info-Viz-Team-Gacha).
+
+</section>

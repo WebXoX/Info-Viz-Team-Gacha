@@ -44,6 +44,7 @@ const header = `
     <button class="drawer-close" type="button" aria-label="Close menu"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <a class="drawer-home" href="./">Home: abstract and research questions</a>
+  <a class="drawer-home" href="./#team-and-ai">Team contributions and AI disclosure</a>
   ${drawerGroups}
 </nav>`;
 
