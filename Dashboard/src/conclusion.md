@@ -3,11 +3,11 @@ title: Conclusion
 toc: false
 ---
 
-# Bigger, wider, later
+# Busier, wider, later
 
 By 2025, U.S. domestic scheduled air travel carried more passengers than in 2019 on fewer departures. The network had more nonstop routes than in 2015, and growth spread beyond airports that were large hubs in 2015. On-time arrival rates fell at most busy airports in the comparison with 2018. Together, these results show why traffic, connectivity, and reliability need to be tracked separately.
 
-## Bigger
+## Busier
 
 Passenger segments reached **103.3% of 2019 levels** in 2025, while departures reached **97.0%**. Available seats per departure rose from **115.5 to 128.0**, helping explain how more passengers traveled on fewer flights. National recovery also hides local differences. Nashville recovered faster than Atlanta, while Atlanta still accounted for more than three times Nashville’s share of national passenger segments. Rankings and per-resident measures add context about which traffic airports handle and how concentrated that activity is. [Recovery](./passenger-recovery) · [Rankings](./airport-carrier-rankings) · [Traffic and population](./traffic-vs-population)
 

@@ -1,4 +1,4 @@
-# Bigger, wider, later: U.S. domestic aviation, 2015-2025
+# Busier, wider, later: U.S. domestic aviation, 2015-2025
 
 **Team 8: Gacha** | Information Visualization, New York University
 **Members:** Ronak Pradhan (rp4803, rp4803@nyu.edu), Joe Perinchery (jp8276, jp8276@nyu.edu)
@@ -8,6 +8,7 @@ This repository holds our whole project: data processing, the interactive D3 das
 | What | Where |
 |---|---|
 | **Live dashboard** | <https://webxox.github.io/Info-Viz-Team-Gacha/> |
+| **Poster** | [`Team8_Gacha_Poster_Print.pdf`](Team8_Gacha_Poster_Print.pdf) (36 x 24 in; source: [`Dashboard/src/poster.md`](Dashboard/src/poster.md), live at <https://webxox.github.io/Info-Viz-Team-Gacha/poster>) |
 | **Final summary (Milestone 5)** | [`milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf`](milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf) |
 | **Dashboard code** | [`Dashboard/`](Dashboard/) (Observable Framework and D3) |
 | **Data processing** | [`Gacha_EDA_DATA_PREP.ipynb`](Gacha_EDA_DATA_PREP.ipynb) and [`pipeline/`](pipeline/) |
@@ -17,7 +18,7 @@ This repository holds our whole project: data processing, the interactive D3 das
 
 U.S. domestic air travel collapsed in 2020 and has since recovered, but national totals hide where the traffic went and what the recovery did to reliability. Our main audience is airline network and operations planners, with airport operators and government planners as secondary audiences. We combined eleven complete years (2015-2025) of BTS flight-segment data, BTS on-time records and Census state populations. The dashboard moves from the national picture to states, airports, routes, airport groups and delays.
 
-**What we found:** domestic flying came back **bigger** (passengers at 103% of 2019, on 97% of the flights) and **wider** (23% more active nonstop routes than in 2015, with growth spread beyond the big hubs). It also came back **later**: the on-time arrival rate fell at 68 of 71 busy airports.
+**What we found:** domestic flying came back **busier** (passengers at 103% of 2019, on 97% of the flights) and **wider** (23% more active nonstop routes than in 2015, with growth spread beyond the big hubs). It also came back **later**: the on-time arrival rate fell at 68 of 71 busy airports.
 
 | # | Question | Dashboard page |
 |---|---|---|
@@ -155,4 +156,3 @@ The main changes between milestones are described in each report. Milestone 3 fi
 ## License
 
 [MIT](LICENSE).
-hee

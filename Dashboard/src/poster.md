@@ -100,6 +100,8 @@ footer: null
   .ps-stat span { color: var(--ink); font-weight: 700; font-size: 26px; line-height: 1.12; }
   .ps-stat small { display: block; color: var(--muted); font-weight: 450; font-size: 22px; margin-top: 4px; }
   .ps-text { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  .ps-note { padding: 8px 12px !important; border-left: 5px solid #e8a100; background: var(--paper); border-radius: 4px; font-size: 21px; line-height: 1.3; }
+  .ps-figcol { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
   .ps-push { margin-top: auto !important; }
   .ps-caption { color: var(--muted); font-size: 18px; line-height: 1.25; }
   .ps-matters { font-size: 21px; line-height: 1.28; padding-top: 10px !important; border-top: 2px solid var(--rule) !important; }
@@ -144,10 +146,10 @@ footer: null
 ```js
 import * as d3 from "npm:d3";
 import {feature} from "npm:topojson-client@3";
-import {recoveryChart, routesChart, statesBeforeAfter, hubShareChart, nashvilleMap, seatPeers, onTimeScatter, busiestDumbbell} from "./components/poster-charts.js";
+import {recoveryChart, routesChart, statesBeforeAfter, hubShareChart, nashvilleMap, seatPeers, onTimeScatter, delayCauses, delayCauseRows} from "./components/poster-charts.js";
 import {TIERS, groupYears} from "./components/q5-charts.js";
 
-const [recovery, routes, onTime, rankings, carriers, states, tiers, seats, bnaRoutes, hiloRoutes, atlas] = await Promise.all([
+const [recovery, routes, onTime, rankings, carriers, states, tiers, seats, bnaRoutes, hiloRoutes, delayMinutes, delayRanks, atlas] = await Promise.all([
   FileAttachment("./data/q2_national_year_F.csv").csv({typed: true}),
   FileAttachment("./data/q4_national_year.csv").csv({typed: true}),
   FileAttachment("./data/q6_airport_change.csv").csv({typed: true}),
@@ -158,6 +160,8 @@ const [recovery, routes, onTime, rankings, carriers, states, tiers, seats, bnaRo
   FileAttachment("./data/q7_airport_year_exploratory.csv").csv({typed: true}),
   FileAttachment("./data/poster_bna_routes.csv").csv({typed: true}),
   FileAttachment("./data/poster_ito_routes.csv").csv({typed: true}),
+  FileAttachment("./data/poster_delay_causes.csv").csv({typed: true}),
+  FileAttachment("./data/q6_airport_delays.csv").csv({typed: true}),
   d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json")
 ]);
 const qrUrl = await FileAttachment("./poster-qr.png").url();
@@ -175,7 +179,8 @@ const seatsPerFlight = d => one(d.seats / d.departures_performed);
 const leaders = [
   ["Passengers", "passengers", millions],
   ["Freight", "freight_lb", v => `${d3.format(".3~s")(v).replace("G", "B")} lb`],
-  ["Mail", "mail_lb", v => `${d3.format(".3~s")(v).replace("G", "B")} lb`]
+  ["Mail", "mail_lb", v => `${d3.format(".3~s")(v).replace("G", "B")} lb`],
+  ["Payload", "estimated_payload_carried_lb", v => `${d3.format(".3~s")(v).replace("G", "B")} lb`]
 ].map(([label, metric, format]) => {
   const row = rankings.find(d => d.year === 2025 && d[`${metric}_rank`] === 1);
   return html`<tr><th scope="row">${label}</th><td>${cityOf(row)}<small>${row.airport}</small></td><td>${format(row[metric])}</td></tr>`;
@@ -197,6 +202,7 @@ const r2015 = routes.find(d => d.year === 2015);
 const r2025 = routes.find(d => d.year === 2025);
 const fixedHubs = groupYears(tiers, "fixed");
 const largeHubs = fixedHubs.find(d => d.year === 2025 && d.series === TIERS[0]);
+const largeHubsAnnual = groupYears(tiers, "annual").find(d => d.year === 2025 && d.series === TIERS[0]);
 const bna = year => tiers.find(d => d.airport === "BNA" && d.year === year);
 const bnaTier = year => bna(year).tier.replace(" hub", "").toLowerCase();
 const bnaCount = statuses => bnaRoutes.filter(d => statuses.includes(d.status)).length;
@@ -212,10 +218,24 @@ const busy = onTime.filter(d => d.included === true || d.included === "True");
 const declines = busy.filter(d => d.on_time_change_pp < 0).length;
 const medianChange = d3.median(busy, d => d.on_time_change_pp);
 const typical2018 = d3.median(busy, d => d.on_time_rate_pct_2018);
-const busiest = d3.sort(busy, d => -d.valid_arrivals_2025).slice(0, 10);
-const busiestDeclines = busiest.filter(d => d.on_time_change_pp < 0).length;
 const extraLate = d3.sum(busy, d => d.valid_arrivals_2025 * -d.on_time_change_pp / 100);
 const passengersPerFlight = y2025.passengers / y2025.departures_performed;
+const causeRows = delayCauseRows(delayMinutes);
+const addedTotal = d3.sum(causeRows, d => d.after - d.before);
+const addedAirline = d3.sum(causeRows.filter(d => d.airline), d => d.after - d.before);
+const delayPerFlight = year => d3.sum(causeRows, d => (year === 2018 ? d.before : d.after));
+// Airports where airline-side delay (airline + late incoming plane) grew more than air traffic system + weather.
+const airlineLedAirports = d3.rollups(delayMinutes, list => {
+  const at = (year, keys) => {
+    const row = list.find(d => d.year === year);
+    return d3.sum(keys, k => row[k]) / row.valid_arrivals;
+  };
+  const growth = keys => at(2025, keys) - at(2018, keys);
+  return growth(["carrier_delay_min", "late_aircraft_delay_min"]) > growth(["nas_delay_min", "weather_delay_min"]);
+}, d => d.airport).filter(([, led]) => led).length;
+// Newark, the exception: most delay-prone busy airport of 2025, led by the air traffic system.
+const ewr = delayRanks.find(d => d.airport === "EWR");
+const ewrMonth = {Jan: "January", Feb: "February", Mar: "March", Apr: "April", May: "May", Jun: "June", Jul: "July", Aug: "August", Sep: "September", Oct: "October", Nov: "November", Dec: "December"}[ewr.worst_month] ?? ewr.worst_month;
 const lower48 = {type: "FeatureCollection", features: feature(atlas, atlas.objects.states).features
   .filter(f => +f.id <= 56 && !["02", "15"].includes(f.id))};
 
@@ -317,7 +337,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
         <dl class="ps-methods">
           <div><dt>Traffic and routes</dt><dd>BTS T-100 Domestic Segment, scheduled passenger service, 2015–2025. Airport leaders include all service classes. Recovery is indexed to 2019.</dd></div>
           <div><dt>Nonstop route</dt><dd>An origin–destination pair with at least 52 flights in the year.</dd></div>
-          <div><dt>Traffic per resident</dt><dd>Departing passenger segments divided by the state’s Census population for the same year.</dd></div>
+          <div><dt>Traffic per resident</dt><dd>Departing passenger segments (one flight leg each) divided by the state’s Census population for the same year.</dd></div>
           <div><dt>On-time performance</dt><dd>BTS Reporting Carrier On-Time data, 2018 vs. 2025, at busy airports whose on-time reports cover at least half of their T-100 flights in both years. On time means less than 15 minutes late.</dd></div>
         </dl>
       </section>
@@ -339,11 +359,11 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
         <section class="ps-panel">
           <div class="ps-head"><p class="ps-bridge">Who carries that traffic depends on what you count.</p>
             <span class="ps-label">Airport leaders, 2025</span><h3><a href="./airport-carrier-rankings">Leaders specialize</a></h3></div>
-          <table class="ps-leaders" aria-label="Leading airports in 2025 by passengers, freight and mail">
+          <table class="ps-leaders" aria-label="Leading airports in 2025 by passengers, freight, mail and payload">
             <thead><tr><th scope="col">Measure</th><th scope="col">Leader</th><th scope="col">Total</th></tr></thead>
             <tbody>${leaders}</tbody>
           </table>
-          <p>Carriers: ${carrierLead("passengers")} led passengers, ${carrierLead("freight_lb")} freight, ${carrierLead("mail_lb")} mail.</p>
+          <p>Carriers: ${carrierLead("passengers")} (passengers, payload), ${carrierLead("freight_lb")} (freight), ${carrierLead("mail_lb")} (mail).</p>
           <p class="ps-matters ps-push"><b>Why it matters.</b> Anchorage and Louisville are cargo hubs. One total hides what an airport is for.</p>
         </section>
         <section class="ps-panel">
@@ -352,8 +372,8 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
           <div class="ps-split" style="grid-template-columns: 320px minmax(0, 1fr)">
             <div class="ps-text">
               <p>Big states lead on totals. Per resident, California falls <strong>${stateFall("CA")}</strong> places, New York <strong>${stateFall("NY")}</strong> and Texas <strong>${stateFall("TX")}</strong>.</p>
-              <p>Georgia stays near the top: #${volumeRank.get("GA")}, then #${residentRank.get("GA")} at ${d3.format(".2f")(georgia.departing_segments_per_resident)} per resident.</p>
-              <p class="ps-matters ps-push"><b>Why it matters.</b> Population alone can hide how much traffic airports handle in places like Hawaii and Alaska. The measure includes visitors and connecting passengers as well as residents.</p>
+              <p>Georgia holds: #${volumeRank.get("GA")}, then #${residentRank.get("GA")}.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> The measure counts visitors and connecting passengers too, so airports in Hawaii, Alaska and Georgia handle far more than population suggests.</p>
             </div>
             ${fig(size => statesBeforeAfter(states, size))}
           </div>
@@ -379,9 +399,9 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
         <section class="ps-panel">
           <div class="ps-head"><p class="ps-bridge">The new routes did not all start at the old giants.</p>
             <span class="ps-label">Hubs and smaller airports</span><h3><a href="./hubs-vs-small-airports">Growth spread past the old hubs</a></h3></div>
-          <p>The 2015 large hubs lost <strong>${one(-largeHubs.share_change_from_2015_pp)} points</strong> of the national passenger share.</p>
+          <p>Places like Nashville grew, so the 2015 large hubs lost <strong>${one(-largeHubs.share_change_from_2015_pp)} points</strong> of share.</p>
           ${fig(size => hubShareChart(fixedHubs, size))}
-          <p class="ps-caption">Share change since 2015, in points; groups keep their 2015 airports.</p>
+          <p class="ps-caption">Groups keep their 2015 airports. Regrouped each year, the large-hub share held steady (${d3.format("+.1f")(largeHubsAnnual.share_change_from_2015_pp)}).</p>
           <p class="ps-matters"><b>Why it matters.</b> Mid-size airports now carry growth they were not built for.</p>
         </section>
         <section class="ps-panel ps-example">
@@ -415,21 +435,25 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
               <div class="ps-head"><span class="ps-label">On-time performance</span><h3><a href="./on-time-performance">Later</a></h3></div>
               <div class="ps-stat"><strong>${d3.format(".0%")(declines / busy.length)}</strong>
                 <span>of ${busy.length} busy airports arrive on time less often than in 2018</span></div>
-              <p>The typical airport dropped <strong>${d3.format(".1f")(-medianChange)} points</strong>, like going from ${Math.round(typical2018)}% to ${Math.round(typical2018) - Math.round(-medianChange)}% on time. Even airports with fewer flights got later.</p>
-              <p class="ps-matters ps-push"><b>Why it matters.</b> Late incoming aircraft was the top delay cause: one late plane delays the next.</p>
+              <p>Typical drop: <strong>${d3.format(".1f")(-medianChange)} points</strong> (${Math.round(typical2018)}% → ${Math.round(typical2018) - Math.round(-medianChange)}% on time), even where flights were cut.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> That is ${round(extraLate, 5000)} more late flights a year, about ${Math.round(extraLate * passengersPerFlight / 1e6)} million late passengers (est.).</p>
             </div>
             ${fig(size => onTimeScatter(busy, size))}
           </div>
         </section>
         <section class="ps-panel">
-          <div class="ps-head"><p class="ps-bridge">Even the busiest airports slipped.</p>
-            <span class="ps-label">The cost of later</span><h3>About ${round(extraLate, 5000)} more late arrivals in 2025</h3></div>
-          <div class="ps-split" style="grid-template-columns: 360px minmax(0, 1fr)">
+          <div class="ps-head"><p class="ps-bridge">So what made flights later?</p>
+            <span class="ps-label">Delay causes, 2018 → 2025</span><h3><a href="./on-time-performance">Airline-side delays grew most</a></h3></div>
+          <div class="ps-split" style="grid-template-columns: 430px minmax(0, 1fr)">
             <div class="ps-text">
-              <p>That is how many more flights arrived late than if these ${busy.length} airports had kept their 2018 on-time rates: about ${round(extraLate / 365, 10)} a day. All ${busiestDeclines} of the ${busiest.length} busiest airports declined.</p>
-              <p class="ps-matters ps-push"><b>Why it matters.</b> At about ${Math.round(passengersPerFlight)} passengers per flight, that is roughly ${Math.round(extraLate * passengersPerFlight / 1e6)} million late arrivals for travelers in one year (estimate).</p>
+              <p>Delay per arriving flight rose from ${one(delayPerFlight(2018))} to <strong>${one(delayPerFlight(2025))} minutes</strong>; airlines and late incoming aircraft added <strong>${d3.format(".0%")(addedAirline / addedTotal)}</strong> of the rise, as at <strong>${airlineLedAirports} of ${busy.length}</strong> busy airports.</p>
+              <p class="ps-note"><b>Newark is the exception:</b> air traffic caused ${one(ewr.nas_min_per_flight)} of its ${one(ewr.delay_min_per_flight)} minutes, worst in ${ewrMonth} (runway closure, radar outages).</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> Airlines can act on most of it: crews, spares, turnaround time.</p>
             </div>
-            ${fig(size => busiestDumbbell(busy, size))}
+            <div class="ps-figcol">
+              ${fig(size => delayCauses(delayMinutes, size))}
+              <p class="ps-caption">Average delay minutes per arriving flight, by cause as airlines report it to BTS; security delay is near zero. Newark events: FAA, 2025.</p>
+            </div>
           </div>
         </section>
       </div>
@@ -443,7 +467,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
         <div class="ps-who">
           <div style="--c: var(--blue)"><b>Travelers</b>More nonstop choices, but a higher chance of arriving late, and each late flight carries more people.</div>
           <div style="--c: var(--teal)"><b>Growing airports</b>Places like Nashville now carry hub-sized traffic on facilities that were not built as hubs.</div>
-          <div style="--c: var(--red)"><b>Airlines</b>Late incoming aircraft led delay causes, so the time left between flights decides whether one delay becomes many.</div>
+          <div style="--c: var(--red)"><b>Airlines</b>Most of the added delay was their own or carried over from a late plane, so crews, spares and turnaround time matter most.</div>
         </div>
       </section>
       <section class="ps-box ps-grow">
@@ -465,7 +489,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
   </div>
 
   <footer class="ps-footer">
-    <p><strong>Sources</strong> · BTS T-100 Domestic Segment, BTS Reporting Carrier On-Time Performance, U.S. Census state population estimates, and OurAirports (map coordinates).</p>
+    <p><strong>Sources</strong> · BTS T-100 Domestic Segment, BTS Reporting Carrier On-Time Performance, U.S. Census state population estimates, OurAirports (map coordinates), and FAA statements on Newark (2025).</p>
     <p><strong>AI disclosure</strong> · OpenAI Codex and Claude Code helped edit the copy, build the layout and charts, and check figures against the dashboard data. The team developed the questions, analysis and dashboard views.</p>
     <p><strong>Workload</strong> · Joe collected the data, built the EDA notebook, developed the rankings, recovery and population analyses and the first capacity view, and deployed the site. Ronak built the pipeline, developed the routes, hubs and on-time analyses, aligned the capacity view’s route rule, and led the redesign and summary. Both developed the questions, reviewed the pages and wrote the reports.</p>
   </footer>

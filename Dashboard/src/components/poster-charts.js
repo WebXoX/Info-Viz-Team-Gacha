@@ -203,7 +203,7 @@ const HUB_SERIES = [
 ];
 
 export function hubShareChart(rows, {width, height}) {
-  const svg = frame(width, height, "Change in share of national passengers since 2015 for airport groups fixed at their 2015 membership");
+  const svg = frame(width, height, "Change in share of all U.S. passengers since 2015, in percentage points, for airport groups fixed at their 2015 membership");
   const m = {top: 14, right: 250, bottom: 36, left: 56};
   const data = rows.filter(d => TIERS.includes(d.series));
   const x = d3.scaleLinear(d3.extent(data, d => d.year), [m.left, width - m.right]);
@@ -434,51 +434,92 @@ export function onTimeScatter(rows, {width, height, labelled = ["DCA", "EWR", "S
 }
 
 /** On-time arrival rate in 2018 and 2025 at the busiest airports, plus Nashville. */
-export function busiestDumbbell(rows, {width, height, count = 10, focus = "BNA"}) {
-  const busiest = d3.sort(rows, d => -d.valid_arrivals_2025).slice(0, count);
-  const extra = rows.find(d => d.airport === focus && !busiest.includes(d));
-  const list = extra ? [...busiest, extra] : busiest;
-  const svg = frame(width, height, "On-time arrival rate in 2018 and 2025 at the ten busiest airports and Nashville");
-  const m = {top: 44, right: 140, bottom: 34, left: 210};
-  const x = d3.scaleLinear([70, 90], [m.left, width - m.right]);
-  const gapAfter = extra ? 0.6 : 0;
-  const rowH = (height - m.top - m.bottom) / (list.length + gapAfter);
-  const rowY = i => m.top + (i + 0.5 + (extra && i === list.length - 1 ? gapAfter : 0)) * rowH;
-  const ticks = [70, 75, 80, 85, 90];
-  svg.append("g").selectAll("line").data(ticks).join("line").attr("x1", x).attr("x2", x)
-    .attr("y1", m.top - 6).attr("y2", height - m.bottom).attr("stroke", C.grid);
-  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
-    .call(d3.axisBottom(x).tickValues(ticks).tickFormat(v => `${v}%`).tickSize(0).tickPadding(8))
-    .call(g => styleAxis(g, {domain: false}));
-  // Key, drawn as the two dots it explains.
-  const key = svg.append("g").attr("transform", `translate(${m.left},18)`).attr("font-size", TICK);
-  key.append("circle").attr("r", 8).attr("fill", C.surface).attr("stroke", C.muted).attr("stroke-width", 3);
-  key.append("text").attr("x", 16).attr("dy", ".35em").attr("fill", C.muted).text("2018");
-  key.append("circle").attr("cx", 90).attr("r", 8).attr("fill", C.red);
-  key.append("text").attr("x", 106).attr("dy", ".35em").text("2025");
-  svg.append("text").attr("x", width - 4).attr("y", 18).attr("dy", ".35em").attr("text-anchor", "end")
-    .attr("font-size", TICK).attr("fill", C.muted).text("Change");
+// Why later: reported delay minutes per arriving flight by cause, stacked as on the dashboard's on-time page.
+// Colors and names are the dashboard's (components/viz.css --viz-s1..s4, q6-charts.js CAUSES), so the two read alike.
+export const DELAY_CAUSES = [
+  {key: "carrier_delay_min", label: "Airline (carrier)", airline: true, color: "#3b82f6", text: "#ffffff"},
+  {key: "late_aircraft_delay_min", label: "Late incoming aircraft", airline: true, color: "#ef4f7a", text: "#ffffff"},
+  {key: "nas_delay_min", label: "Air traffic system (NAS)", airline: false, color: "#e8a100", text: C.ink},
+  {key: "weather_delay_min", label: "Weather", airline: false, color: "#8b5cf6", text: "#ffffff"}
+];
 
-  list.forEach((d, i) => {
-    const y = rowY(i);
-    const isFocus = d.airport === focus;
-    const g = svg.append("g").attr("font-size", TICK);
-    g.append("text").attr("x", m.left - 16).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end")
-      .attr("font-weight", isFocus ? 800 : 500).text(d.city.split(",")[0].split("/")[0]);
-    g.append("line").attr("x1", x(d.on_time_rate_pct_2018)).attr("x2", x(d.on_time_rate_pct_2025)).attr("y1", y).attr("y2", y)
-      .attr("stroke", C.red).attr("stroke-width", 4).attr("opacity", 0.45);
-    g.append("circle").attr("cx", x(d.on_time_rate_pct_2018)).attr("cy", y).attr("r", 8)
-      .attr("fill", C.surface).attr("stroke", C.muted).attr("stroke-width", 3);
-    g.append("circle").attr("cx", x(d.on_time_rate_pct_2025)).attr("cy", y).attr("r", isFocus ? 10 : 8)
-      .attr("fill", isFocus ? C.ink : C.red);
-    g.append("text").attr("x", width - 4).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end")
-      .attr("font-variant-numeric", "tabular-nums").attr("font-weight", isFocus ? 800 : 600)
-      .text(`${d3.format("+.1f")(d.on_time_change_pp)}`);
+const perFlight = (rows, year) => {
+  const list = rows.filter(d => d.year === year);
+  const arrivals = d3.sum(list, d => d.valid_arrivals);
+  return Object.fromEntries(DELAY_CAUSES.map(c => [c.key, d3.sum(list, d => d[c.key]) / arrivals]));
+};
+
+export function delayCauseRows(rows) {
+  const before = perFlight(rows, 2018), after = perFlight(rows, 2025);
+  return DELAY_CAUSES.map(c => ({...c, before: before[c.key], after: after[c.key]}));
+}
+
+export function delayCauses(rows, {width, height, focus = "EWR", focusName = "Newark", focusNote = []}) {
+  const bars = [
+    {label: "Busy airports", sub: "2018", v: perFlight(rows, 2018)},
+    {label: "Busy airports", sub: "2025", v: perFlight(rows, 2025)},
+    {label: focusName, sub: "2025", v: perFlight(rows.filter(d => d.airport === focus), 2025), focus: true}
+  ];
+  const svg = frame(width, height, `Delay minutes per arriving flight by cause: busy airports in 2018 and 2025, and ${focusName} in 2025`);
+  const m = {top: 84, right: 92, bottom: 30 + focusNote.length * 26, left: 190};
+  const total = b => d3.sum(DELAY_CAUSES, c => b.v[c.key]);
+  const x = d3.scaleLinear([0, Math.ceil(d3.max(bars, total) / 5) * 5], [m.left, width - m.right]);
+  const gapBefore = 0.55; // a little air between the busy-airport pair and the example
+  const slot = (height - m.top - m.bottom) / (bars.length + gapBefore);
+  const barH = Math.min(52, slot * 0.66);
+  const yOf = i => m.top + (i + (i === bars.length - 1 ? gapBefore : 0)) * slot + (slot - barH) / 2;
+
+  // Legend in two rows: airline-side causes, then the others, swatches in stack order.
+  const legend = svg.append("g").attr("font-size", TICK);
+  [true, false].forEach((side, row) => {
+    const y = 10 + row * 30;
+    legend.append("text").attr("x", m.left - 14).attr("y", y + 9).attr("dy", ".35em").attr("text-anchor", "end")
+      .attr("fill", C.muted).text(side ? "Airline side" : "Other");
+    let lx = m.left;
+    for (const c of DELAY_CAUSES.filter(c => c.airline === side)) {
+      legend.append("rect").attr("x", lx).attr("y", y).attr("width", 18).attr("height", 18).attr("rx", 3).attr("fill", c.color);
+      legend.append("text").attr("x", lx + 24).attr("y", y + 9).attr("dy", ".35em").attr("fill", C.ink).text(c.label);
+      lx += 24 + c.label.length * TICK * 0.5 + 26;
+    }
   });
-  if (extra) {
-    const y = m.top + count * rowH + gapAfter * rowH * 0.5;
-    svg.append("line").attr("x1", 0).attr("x2", width).attr("y1", y).attr("y2", y)
-      .attr("stroke", C.axis).attr("stroke-dasharray", "4 4");
-  }
+
+  const ticks = x.ticks(5);
+  svg.append("g").selectAll("line").data(ticks).join("line").attr("x1", x).attr("x2", x)
+    .attr("y1", m.top - 4).attr("y2", height - m.bottom + 4).attr("stroke", C.grid);
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom + 4})`)
+    .call(d3.axisBottom(x).tickValues(ticks).tickFormat(v => (v ? `${v} min` : "0")).tickSize(0).tickPadding(6))
+    .call(g => styleAxis(g, {domain: false}));
+
+  bars.forEach((b, i) => {
+    const y = yOf(i);
+    const g = svg.append("g");
+    g.append("text").attr("x", m.left - 14).attr("y", y + barH / 2 - 11).attr("text-anchor", "end").attr("dy", ".35em")
+      .attr("font-size", LABEL).attr("font-weight", b.focus ? 800 : 650).attr("fill", C.ink).text(b.label);
+    g.append("text").attr("x", m.left - 14).attr("y", y + barH / 2 + 13).attr("text-anchor", "end").attr("dy", ".35em")
+      .attr("font-size", TICK).attr("fill", C.muted).text(b.sub);
+    let acc = 0;
+    DELAY_CAUSES.forEach((c, k) => {
+      const v = b.v[c.key];
+      const x0 = x(acc) + (k ? 1 : 0), x1 = x(acc + v) - 1;
+      acc += v;
+      if (x1 - x0 < 1) return;
+      g.append("rect").attr("x", x0).attr("y", y).attr("width", x1 - x0).attr("height", barH)
+        .attr("rx", k === DELAY_CAUSES.length - 1 ? 4 : 0).attr("fill", c.color);
+      if (x1 - x0 > 44) {
+        g.append("text").attr("x", (x0 + x1) / 2).attr("y", y + barH / 2).attr("dy", ".35em").attr("text-anchor", "middle")
+          .attr("font-size", TICK).attr("font-weight", 700).attr("fill", c.text).attr("font-variant-numeric", "tabular-nums")
+          .text(d3.format(".1f")(v));
+      }
+    });
+    g.append("text").attr("x", x(acc) + 10).attr("y", y + barH / 2).attr("dy", ".35em").attr("font-size", LABEL)
+      .attr("font-weight", 800).attr("fill", C.ink).attr("font-variant-numeric", "tabular-nums").text(`${d3.format(".1f")(acc)}`);
+  });
+  // Divider before the example, and its note under the axis.
+  const dy = m.top + (bars.length - 1) * slot + gapBefore * slot * 0.5;
+  svg.append("line").attr("x1", 0).attr("x2", width).attr("y1", dy).attr("y2", dy).attr("stroke", C.axis).attr("stroke-dasharray", "4 4");
+  focusNote.forEach((line, k) => {
+    svg.append("text").attr("x", m.left).attr("y", height - focusNote.length * 26 + 14 + k * 26).attr("font-size", TICK)
+      .attr("fill", C.ink).attr("font-weight", k ? 450 : 650).text(line);
+  });
   return svg.node();
 }

@@ -16,7 +16,7 @@ const AUTHORS = [
 
 <p class="hero-team">Team 8 Gacha, Information Visualization, New York University</p>
 
-# Bigger, wider, later <span>U.S. domestic aviation, 2015-2025</span>
+# Busier, wider, later <span>U.S. domestic aviation, 2015-2025</span>
 
 <p class="hero-sub">How U.S. domestic air travel recovered after 2020, where the network grew, and how on-time performance changed.</p>
 
@@ -54,7 +54,7 @@ ${html`<div class="authors">${AUTHORS.map((a) => html`<div class="author"><stron
     <rect x="76" y="149" width="20" height="6" rx="3" fill="color-mix(in srgb, var(--accent) 55%, #000)"/>
   </svg>
   <ol class="pulls">
-    <li class="pull" data-tier="r"><span class="capsule-ball" aria-hidden="true">R</span><span><strong>Bigger</strong><span class="what">2025 passenger traffic reached 103% of 2019 levels on 97% of the departures</span></span></li>
+    <li class="pull" data-tier="r"><span class="capsule-ball" aria-hidden="true">R</span><span><strong>Busier</strong><span class="what">2025 passenger traffic reached 103% of 2019 levels on 97% of the departures</span></span></li>
     <li class="pull" data-tier="sr"><span class="capsule-ball" aria-hidden="true">SR</span><span><strong>Wider</strong><span class="what">23% more active nonstop routes in 2025 than in 2015</span></span></li>
     <li class="pull" data-tier="ssr"><span class="capsule-ball" aria-hidden="true">SSR</span><span><strong>Later</strong><span class="what">The on-time arrival rate fell at 68 of 71 busy airports from 2018 to 2025</span></span></li>
   </ol>
