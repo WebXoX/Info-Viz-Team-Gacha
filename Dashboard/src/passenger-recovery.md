@@ -114,7 +114,7 @@ toc: false
 
 .q2-pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -381,7 +381,7 @@ How has U.S. domestic scheduled passenger traffic and capacity changed from 2015
 <div class="page-summary">
 <span class="page-summary-label">Summary</span>
 
-The first chart compares national passengers, available seats, and performed departures. The next two charts compare the recovery of selected states or airports and their share of the national total for the chosen metric.
+By 2025, U.S. domestic passenger traffic was 3.3% above 2019 levels on 3.0% fewer departures. The geographic views show how uneven that recovery was.
 
 <p class="page-howto"><strong>How to use this page:</strong> start with the national chart, then choose states or airports and select passengers, seats or departures. Search for locations to compare their recovery, and scroll the year ruler beside the share chart to update the national totals and traffic shares.</p>
 
@@ -601,7 +601,7 @@ const year = Generators.input(yearInput);
 invalidation.then(() => clearTimeout(scrollTimer));
 ```
 
-## 1. National traffic and capacity
+## 1. How did traffic recover with fewer departures?
 
 Annual traffic is indexed to each measure's 2019 total. An index of 100 means the 2019 level has been reached.
 
@@ -634,16 +634,9 @@ Annual traffic is indexed to each measure's 2019 total. An index of 100 means th
 }
 ```
 
-```js
-{
-  const p20 = national.find(d => d.year === 2020);
-  const p25 = national.find(d => d.year === 2025);
-  const values = [index(p20?.passengers, base?.passengers), ...fields.map(m => index(p25?.[m.key], base?.[m.key]))];
-  if (values.every(Number.isFinite)) display(html`<p><strong>National findings.</strong> In 2020, passenger traffic fell to ${values[0].toFixed(1)}% of its 2019 level. By 2025, passengers reached ${values[1].toFixed(1)}%, seats ${values[2].toFixed(1)}%, and performed departures ${values[3].toFixed(1)}% of their 2019 levels.</p>`);
-}
-```
+Available seats per departure rose from 115.5 in 2019 to 128.0 in 2025. That increase helps explain how the network accommodated more passengers on fewer departures.
 
-## 2. Geographic recovery and traffic contribution
+## 2. Where did traffic recover, and where was it concentrated?
 
 Choose passengers, seats or departures to compare recovery relative to a location's own 2019 baseline (left) with its share of the national total (right).
 
@@ -846,28 +839,15 @@ requestAnimationFrame(() => { ruler.scrollTop = 10 * 24; });
 }
 ```
 
-Recovery and traffic share measure different things. A location can return to its own 2019 level while still accounting for a small share of national traffic. Missing years are left blank. Recovery requires a positive 2019 total for the selected metric; previously selected locations without that baseline remain selected but are not plotted.
+In 2025, Nashville reached 137% of its 2019 passenger volume and Atlanta reached 93%. Atlanta still accounted for more than three times Nashville’s share of national passenger segments. Growth relative to 2019 can be strongest in places that handle a smaller share of traffic.
+
+The recovery chart leaves gaps for missing years and requires a positive 2019 total for the selected measure.
 
 ## Key findings
 
-```js
-{
-  const p20 = national.find(d => d.year === 2020);
-  const p25 = national.find(d => d.year === 2025);
-  const passengers2020 = index(p20?.passengers, base?.passengers);
-  const passengers2025 = index(p25?.passengers, base?.passengers);
-  const seats2025 = index(p25?.seats, base?.seats);
-  const departures2025 = index(p25?.departures_performed, base?.departures_performed);
-
-  if ([passengers2020, passengers2025, seats2025, departures2025].every(Number.isFinite)) {
-    display(html`<ul>
-      <li>Passenger traffic in 2020 was ${passengers2020.toFixed(1)}% of its 2019 level.</li>
-      <li>By 2025, passenger traffic reached ${passengers2025.toFixed(1)}% of 2019, while available seats reached ${seats2025.toFixed(1)}%.</li>
-      <li>Performed departures reached ${departures2025.toFixed(1)}% of the 2019 level in 2025.</li>
-    </ul>`);
-  }
-}
-```
+- **National recovery.** By 2025, passenger segments were 3.3% above 2019 and departures were 3.0% below. Larger aircraft, higher-seat configurations, or a different mix of routes could help explain the increase. Identifying which factors contributed would require aircraft and route-level data.
+- **States.** Tennessee reached 130% of its 2019 passenger volume, while California reached 91%. California still accounted for 10.7% of national passenger segments, compared with Tennessee’s 2.1%. A state can recover faster while still making up a smaller share of the national total.
+- **Planning takeaway.** Recovery rates can flag airports where demand has grown quickly. National share shows where capacity decisions affect the most traffic. Read the two measures together when deciding where to investigate capacity needs.
 
 <details class="q2-details">
 <summary>Methodology and references</summary>

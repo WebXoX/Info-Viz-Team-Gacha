@@ -279,7 +279,7 @@ How does U.S. domestic departing passenger activity compare with state populatio
 <div class="page-summary">
 <span class="page-summary-label">Summary</span>
 
-The map and ranked bars compare departing passenger segments per resident across states. Select a year and a state to inspect the underlying values.
+Across the 49 jurisdictions with comparable data in both years, departing passenger segments per resident barely changed from 2019 to 2025, moving from 2.47 to 2.46. The combined ratio hides a split: 27 jurisdictions rose and 22 fell. Georgia ranked fifth per resident in 2025.
 
 <p class="page-howto"><strong>How to use this page:</strong> scroll the year ruler to change year, and click a state or bar to inspect its details.</p>
 
@@ -386,9 +386,9 @@ const year = Generators.input(yearInput);
 invalidation.then(() => clearTimeout(scrollTimer));
 ```
 
-## Passenger activity relative to state population
+## Where is airport traffic high relative to population?
 
-Both charts use departing passenger segments divided by population. The color and numerical scales are fixed across all years. States in the neutral grid color have no comparable data.
+The map shows where high ratios occur, and the bars show how far apart the states are. Both use departing passenger segments divided by population and keep their scales fixed across years. Neutral map cells indicate missing comparable data.
 
 ```js
 const stats = html`<div class="q3-grid"></div>`;
@@ -584,6 +584,8 @@ const renderedYear = year;
 }
 ```
 
+**Population changes the ranking.** In 2025, California was first in total departing passenger segments and 19th per resident, at 2.29. Hawaii was 17th in total and first per resident, at 11.67. The map and bars show where airport traffic is high for the size of the resident population.
+
 ## Key findings
 
 ```js
@@ -611,11 +613,18 @@ const renderedYear = year;
     list.append(html`<li><strong>Comparison with the aggregate:</strong> Georgia's ratio is ${Math.abs(difference).toFixed(1)}% ${direction} than the aggregate ratio of ${rate(ratio)}.</li>`);
   }
 
-  list.append(html`<li><strong>Interpretation:</strong> Passenger activity includes visitors and connecting passengers, not just state residents.</li>`);
   display(list);
   display(html`<p class="q3-caption">The aggregate ratio covers ${annual.length} comparable state/DC records in ${year}, out of 51 jurisdictions.</p>`);
 }
 ```
+
+### What changed since 2019?
+
+Montana had the largest percentage increase among jurisdictions with data in both years. Its ratio rose **30.3%**, from **2.24 to 2.92** segments per resident. Texas shows how the denominator matters: departing passenger segments grew **7.7%**, while population grew **9.9%**. Its ratio fell from **2.83 to 2.77** even as airports handled more passengers.
+
+**Georgia’s rank held steady while its ratio fell.** Georgia ranked fifth in both 2019 and 2025, but its ratio fell from 4.66 to 4.14. Departing passenger segments fell 5.6% and population grew 6.2%, both pushing the ratio down.
+
+**Most of Georgia’s traffic departed from ATL.** Atlanta’s ATL airport accounted for 94.5% of the state’s departing passenger segments in 2025. That shows how strongly one airport shapes the statewide result. The ratio measures departing passenger segments relative to the resident population. Each passenger on a departing flight adds a segment, including visitors and connecting travelers. The available tables lack passenger residency and full itineraries, so they cannot tell us how often residents flew or what share of traffic was connecting.
 
 <details class="q3-details">
 <summary>Methodology and references</summary>
@@ -628,7 +637,7 @@ Records with missing passenger totals or missing or nonpositive population are e
 
 Passenger segments include visitors and connecting passengers, not just residents. The map and ranked bars use fixed scales across 2015–2025 for consistent comparisons.
 
-**Input:** `q3_state_year.csv` (2015–2025).
+**Inputs:** `q3_state_year.csv` (2015–2025). ATL’s 2025 share uses Class F airport totals from `q2_airport_year_F.csv` divided by Georgia’s state total.
 
 **Geographic boundaries:** US Atlas via jsDelivr (requires network access).
 

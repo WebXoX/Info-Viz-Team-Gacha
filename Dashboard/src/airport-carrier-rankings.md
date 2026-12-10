@@ -90,7 +90,7 @@ Which U.S. domestic airports and carriers move the most passengers, freight, mai
 <div class="page-summary">
 <span class="page-summary-label">Summary</span>
 
-The table lists all ranked airports or carriers for each traffic type in the selected year. The comparison chart shows volumes or national ranks for up to five airports or carriers across those traffic types.
+The leaders depend on what moves. In 2025, Atlanta led departing passenger traffic and estimated payload, Anchorage led freight, and Louisville led mail.
 
 <p class="page-howto"><strong>How to use this page:</strong> choose airports or carriers, click an entry in the table (or search) to add it to the chart, and scroll the year ruler next to the chart to change the year.</p>
 
@@ -235,7 +235,7 @@ function remove(id) {
 }
 ```
 
-## 1. Transportation leadership
+## 1. Who leads each traffic category?
 
 ```js
 const trafficTableHeading = html`<summary></summary>`;
@@ -299,7 +299,9 @@ display(html`<div>${modeInput}<details class="q1-details" open>
 }
 ```
 
-<h2 id="2-transportation-specialization" class="q1-specialization-heading">2. Transportation specialization</h2>
+<h2 id="2-transportation-specialization" class="q1-specialization-heading">2. How do the same airports or carriers compare?</h2>
+
+Switch between Volume and Rankings to see both the amount carried and its national position. In Volume, compare airports or carriers within each traffic category because each axis uses its own scale.
 
 ```js
 const searchArea = html`<div class="q1-search"></div>`;
@@ -468,7 +470,7 @@ html`<p><strong>Selected comparison:</strong> ${selectedRows.map(row => {
 
 ## Key findings
 
-The 2019 and 2025 comparisons show how traffic volumes can change even when the leader stays the same.
+The 2019 and 2025 comparisons show how traffic volumes can change even when the leader stays the same. Atlanta kept its lead for passengers despite a 7% decline in departing passenger segments.
 
 ```js
 {

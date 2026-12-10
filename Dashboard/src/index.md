@@ -100,6 +100,8 @@ We combined BTS flight-segment data, BTS on-time records, and U.S. Census popula
   </section>
 </div>
 
+[Read the conclusion](./conclusion)
+
 </section>
 
 <section class="home-section" aria-labelledby="team-and-ai">
@@ -124,7 +126,7 @@ AI also helped draft and edit dashboard and report text from the team’s findin
 
 <section class="home-section" aria-labelledby="data">
 
-<h2 id="data">Data</h2>
+<h2 id="data">Data and exploratory analysis</h2>
 
 <ul class="data-list">
   <li><a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FIM&QO_fu146_anzr=Nv4%20Pn44vr45" target="_blank" rel="noopener"><strong>BTS T-100 Domestic Segment (U.S. carriers), 2015-2025</strong></a>: passengers, seats, departures, freight, mail and routes. Used on every page.</li>
@@ -132,6 +134,14 @@ AI also helped draft and edit dashboard and report text from the team’s findin
   <li><strong>U.S. Census state population estimates</strong>: <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv" target="_blank" rel="noopener">2020-2025 (NST-EST2025-ALLDATA.csv)</a> and <a href="https://www2.census.gov/programs-surveys/popest/tables/2010-2020/intercensal/national/nst-est2020int-pop.xlsx" target="_blank" rel="noopener">2010-2020 intercensal (nst-est2020int-pop.xlsx)</a>. Used for traffic vs. state population.</li>
 </ul>
 
-**Tools:** Python (pandas) for data preparation, D3.js and Observable Framework for the visualizations. Source code: [github.com/WebXoX/Info-Viz-Team-Gacha](https://github.com/WebXoX/Info-Viz-Team-Gacha).
+### What we checked
+
+We inspected the original fields, year coverage, service classes, and annual passenger totals before aggregating the data. The rankings include all available service classes so they cover passenger, freight, and mail activity. The recovery and population comparisons use Class F scheduled passenger and cargo service. For the population comparison, we matched state traffic to same-year Census estimates and excluded records without a usable population denominator.
+
+### Reproduce the analysis
+
+The dashboard reads prepared tables included in the repository. The full BTS files are public and available from BTS. The repository includes samples of the raw BTS files because the full downloads are too large to store there. We used Python and pandas to prepare the data and D3.js and Observable Framework to build the dashboard.
+
+[Explore the data preparation notebook](https://github.com/WebXoX/Info-Viz-Team-Gacha/blob/main/Gacha_EDA_DATA_PREP.ipynb) · [Run the data processing pipeline](https://github.com/WebXoX/Info-Viz-Team-Gacha#run-the-data-processing-pipeline)
 
 </section>

@@ -17,7 +17,8 @@ const groups = [
     {name: "Capacity vs. connectivity", path: "/capacity-vs-connectivity"}
   ]}
 ];
-const pages = groups.flatMap((g) => g.pages);
+const conclusion = {name: "Conclusion", path: "/conclusion"};
+const pages = [...groups.flatMap((g) => g.pages), conclusion];
 
 let n = 0;
 const drawerGroups = groups.map((g) => `
@@ -46,6 +47,7 @@ const header = `
   <a class="drawer-home" href="./">Home: abstract and research questions</a>
   <a class="drawer-home" href="./#team-and-ai">Team contributions and AI disclosure</a>
   ${drawerGroups}
+  <a class="drawer-home" href=".${conclusion.path}">${conclusion.name}</a>
 </nav>`;
 
 export default {
