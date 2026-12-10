@@ -332,7 +332,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
           <div class="ps-split" style="grid-template-columns: minmax(0, 1fr) 236px">
             ${fig(size => recoveryChart(recovery, size))}
             <div class="ps-text">
-              <p class="ps-matters ps-push"><b>Why it matters.</b> ${round((y2025.passengers - y2019.passengers) / 1e6, 1)} million more trips flew on ${round(y2019.departures_performed - y2025.departures_performed, 10000)} fewer flights, because planes got bigger: ${seatsPerFlight(y2025)} seats per flight, up from ${seatsPerFlight(y2019)}. Each late or canceled flight now strands more people.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> Average seats per departure rose from ${seatsPerFlight(y2019)} to ${seatsPerFlight(y2025)}. That helped airlines carry ${round((y2025.passengers - y2019.passengers) / 1e6, 1)} million more passenger segments on about ${round(y2019.departures_performed - y2025.departures_performed, 10000)} fewer departures than in 2019.</p>
             </div>
           </div>
         </section>
@@ -353,7 +353,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
             <div class="ps-text">
               <p>Big states lead on totals. Per resident, California falls <strong>${stateFall("CA")}</strong> places, New York <strong>${stateFall("NY")}</strong> and Texas <strong>${stateFall("TX")}</strong>.</p>
               <p>Georgia stays near the top: #${volumeRank.get("GA")}, then #${residentRank.get("GA")} at ${d3.format(".2f")(georgia.departing_segments_per_resident)} per resident.</p>
-              <p class="ps-matters ps-push"><b>Why it matters.</b> Flying matters most per person where visitors arrive (Hawaii) or roads are scarce (Alaska).</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> Population alone can hide how much traffic airports handle in places like Hawaii and Alaska. The measure includes visitors and connecting passengers as well as residents.</p>
             </div>
             ${fig(size => statesBeforeAfter(states, size))}
           </div>
@@ -406,7 +406,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
         </section>
       </div>
 
-      <p class="ps-turn"><b>Wider → Later</b> More flights to more places. Did they arrive on time?</p>
+      <p class="ps-turn"><b>Wider → Later</b> The network added nonstop routes. Did flights arrive on time more often?</p>
 
       <div class="ps-act ps-later">
         <section class="ps-panel ps-lead">
@@ -449,7 +449,7 @@ const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
       <section class="ps-box ps-grow">
         <h2>For planners</h2>
         <ul class="ps-actions">
-          <li><strong>Plan beyond the big hubs.</strong> Expand gates and terminals at fast-growing mid-size airports.</li>
+          <li><strong>Plan beyond the big hubs.</strong> Review gate and terminal capacity at fast-growing airports.</li>
           <li><strong>Protect turnaround time.</strong> Leave enough time between flights that one late plane does not delay the next.</li>
           <li><strong>Measure reach, not just seats.</strong> Count the places an airport’s seats connect to.</li>
           <li><strong>Report punctuality with growth.</strong> A route is only as useful as it is reliable.</li>
