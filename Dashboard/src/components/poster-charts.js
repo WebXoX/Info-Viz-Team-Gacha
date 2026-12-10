@@ -1,147 +1,484 @@
+// Charts for the printed poster (poster.md). Each chart draws into the box it is given, in sheet pixels
+// (the sheet is 36 x 24 in at 96 px per inch), so the type prints at a known size: 20 px is 15 pt.
 import * as d3 from "npm:d3";
-import {routesTrend} from "./q4-charts.js";
-import {TIERS, shareChangeChart} from "./q5-charts.js";
-import {paceScatter} from "./q6-charts.js";
+import {TIERS} from "./q5-charts.js";
 
-const width = 560;
-const height = 275;
-const margin = {top: 28, right: 22, bottom: 39, left: 60};
-const recoveryBlue = "#245b98";
-const networkTeal = "#08766e";
-const reliabilityRed = "#b33e2e";
+export const C = {
+  ink: "#172b40", muted: "#526174", faint: "#8796a8", axis: "#94a6b9", grid: "#dce4ec", land: "#e4e9f0",
+  // Act colors, checked with the dataviz palette validator (all pairs pass protan, deutan and tritan separation).
+  // Text in teal uses the darker --teal in poster.md, since this mark teal is below 4.5:1 for small text.
+  blue: "#24589e", teal: "#008a7a", red: "#c8452c", wash: "#f9e7e3", surface: "#ffffff"
+};
+const TICK = 20;
+const LABEL = 22;
+const int = d3.format(",d");
 
-function plot(label) {
+function frame(width, height, label) {
   return d3.create("svg")
-    .attr("viewBox", `0 0 ${width} ${height}`)
-    .attr("role", "img")
-    .attr("aria-label", label)
-    .attr("font-family", "system-ui, sans-serif");
+    .attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height)
+    .attr("role", "img").attr("aria-label", label)
+    .attr("font-family", "system-ui, sans-serif").attr("fill", C.ink);
 }
 
-function axes(svg, xAxis, yAxis) {
-  svg.append("g").attr("class", "axis")
-    .attr("transform", `translate(0,${height - margin.bottom})`).call(xAxis);
-  svg.append("g").attr("class", "axis")
-    .attr("transform", `translate(${margin.left},0)`).call(yAxis);
-  svg.selectAll(".axis text").style("font-size", "16px");
+function styleAxis(g, {domain = true} = {}) {
+  g.selectAll("text").attr("font-size", TICK).attr("fill", C.muted);
+  g.selectAll("line").attr("stroke", C.axis);
+  g.select(".domain").attr("stroke", C.axis).attr("display", domain ? null : "none");
 }
+
+function grid(svg, y, ticks, x0, x1) {
+  svg.append("g").selectAll("line").data(ticks).join("line")
+    .attr("x1", x0).attr("x2", x1).attr("y1", y).attr("y2", y).attr("stroke", C.grid);
+}
+
+/** Spread labels vertically so none overlap; keeps each as close to its target as it can. */
+function dodge(items, gap, min = -Infinity, max = Infinity) {
+  const sorted = [...items].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < sorted.length; i++) sorted[i].y = Math.max(sorted[i].y, sorted[i - 1].y + gap);
+  const overflow = sorted.at(-1).y - max;
+  if (overflow > 0) for (const s of sorted) s.y -= overflow;
+  for (let i = sorted.length - 2; i >= 0; i--) sorted[i].y = Math.min(sorted[i].y, sorted[i + 1].y - gap);
+  if (sorted[0].y < min) for (const s of sorted) s.y += min - sorted[0].y;
+  return items;
+}
+
+// ---------------------------------------------------------------------------------------------- Busier
 
 export const recoverySeries = [
-  {label: "Passengers", field: "passengers_index_2019", color: recoveryBlue},
-  {label: "Seats", field: "seats_index_2019", color: networkTeal, dash: "8 4"},
-  {label: "Departures", field: "departures_performed_index_2019", color: "#526174", dash: "2 5"}
+  {label: "Passengers", field: "passengers_index_2019", color: C.blue, width: 4.5},
+  {label: "Seats", field: "seats_index_2019", color: C.teal, dash: "10 6", width: 3.5},
+  {label: "Flights", field: "departures_performed_index_2019", color: C.muted, dash: "2 6", width: 3.5}
 ];
 
-export function recoveryChart(rows) {
-  const svg = plot("National passenger segments, seats, and departures relative to 2019, 2015 to 2025");
-  const x = d3.scaleLinear(d3.extent(rows, d => d.year), [margin.left, width - margin.right]);
-  const y = d3.scaleLinear([35, 115], [height - margin.bottom, margin.top]);
-  axes(svg, d3.axisBottom(x).tickValues([2015, 2017, 2019, 2021, 2023, 2025]).tickFormat(d3.format("d")),
-    d3.axisLeft(y).tickValues([40, 60, 80, 100]));
-  svg.append("line").attr("x1", margin.left).attr("x2", width - margin.right)
-    .attr("y1", y(100)).attr("y2", y(100)).attr("stroke", "#526174")
-    .attr("stroke-width", 1.7).attr("stroke-dasharray", "5 4");
-  svg.append("text").attr("x", margin.left + 8).attr("y", y(100) - 9)
-    .attr("fill", "#526174").attr("font-size", 16).attr("font-weight", 650)
-    .text("2019 = 100");
-  for (const series of recoverySeries) {
-    const line = d3.line().x(d => x(d.year)).y(d => y(d[series.field]));
-    svg.append("path").datum(rows).attr("d", line).attr("fill", "none")
-      .attr("stroke", series.color).attr("stroke-width", 3).attr("stroke-dasharray", series.dash ?? null);
+export function recoveryChart(rows, {width, height}) {
+  const svg = frame(width, height, "Passenger segments, seats and performed departures indexed to 2019, 2015 to 2025");
+  const m = {top: 16, right: 150, bottom: 36, left: 56};
+  const x = d3.scaleLinear(d3.extent(rows, d => d.year), [m.left, width - m.right]);
+  const y = d3.scaleLinear([30, 115], [height - m.bottom, m.top]);
+  const ticks = [40, 60, 80, 100];
+  grid(svg, y, ticks, m.left, width - m.right);
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues([2015, 2019, 2025]).tickFormat(d3.format("d")).tickSizeOuter(0))
+    .call(styleAxis);
+  svg.append("g").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).tickValues(ticks).tickSize(0).tickPadding(10)).call(g => styleAxis(g, {domain: false}));
+  svg.append("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(100)).attr("y2", y(100))
+    .attr("stroke", C.ink).attr("stroke-width", 1.5);
+  svg.append("text").attr("x", m.left + 8).attr("y", y(100) - 10).attr("font-size", TICK).attr("font-weight", 650)
+    .attr("fill", C.muted).text("2019 = 100");
+  for (const s of recoverySeries) {
+    svg.append("path").datum(rows).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", s.width)
+      .attr("stroke-dasharray", s.dash ?? null).attr("stroke-linejoin", "round")
+      .attr("d", d3.line().x(d => x(d.year)).y(d => y(d[s.field])));
+  }
+  const last = rows.at(-1);
+  const labels = dodge(recoverySeries.map(s => ({s, y: y(last[s.field])})), 26, m.top + 10, height - m.bottom);
+  for (const {s, y: ly} of labels) {
+    svg.append("circle").attr("cx", x(last.year)).attr("cy", y(last[s.field])).attr("r", 5).attr("fill", s.color);
+    svg.append("text").attr("x", x(last.year) + 12).attr("y", ly).attr("dy", ".35em").attr("font-size", LABEL)
+      .attr("font-weight", 650).text(`${s.label} ${d3.format(".0f")(last[s.field])}`);
+  }
+  const low = rows.find(d => d.year === 2020);
+  svg.append("text").attr("x", x(2020) + 12).attr("y", y(low.passengers_index_2019) + 4).attr("font-size", TICK)
+    .attr("fill", C.muted).text(`2020 low: ${d3.format(".0f")(low.passengers_index_2019)}`);
+  return svg.node();
+}
+
+/** Before and after: the top ten states by total departing passengers, then by passengers per resident. */
+export function statesBeforeAfter(states, {width, height, top = 7, falls = 3, rises = 3}) {
+  const rows = states.filter(d => d.year === d3.max(states, s => s.year) && Number.isFinite(d.departing_segments_per_resident));
+  const rankBy = (key) => new Map(d3.sort(rows, d => -d[key]).map((d, i) => [d.state, i + 1]));
+  const volumeRank = rankBy("passengers");
+  const residentRank = rankBy("departing_segments_per_resident");
+
+  const shown = rows.filter(d => volumeRank.get(d.state) <= top || residentRank.get(d.state) <= top);
+  const change = d => volumeRank.get(d.state) - residentRank.get(d.state);
+  const fallers = new Set(d3.sort(shown, change).slice(0, falls).map(d => d.state));
+  const risers = new Set(d3.sort(shown, d => -change(d)).slice(0, rises).map(d => d.state));
+  const color = d => fallers.has(d.state) ? C.red : risers.has(d.state) ? C.teal : C.faint;
+
+  // Each column lists the top ten, then the states from the other column's top ten that fall outside it.
+  const order = (rank) => d3.sort(shown, d => rank.get(d.state));
+  const left = order(volumeRank);
+  const right = order(residentRank);
+  const headerH = 64;
+  const rowH = (height - headerH - 30) / (shown.length + 0.8);
+  const rowY = (i) => headerH + (i + 0.5 + (i >= top ? 0.8 : 0)) * rowH;
+  const colW = Math.min(400, width * 0.39);
+  const barMax = colW - 290;
+  const xL = 0;
+  const xR = width - colW;
+  const svg = frame(width, height,
+    "Top states by total departing passengers and by departing passengers per resident in 2025, with lines connecting each state's two ranks");
+
+  const header = (x, title, sub) => {
+    const t = svg.append("text").attr("x", x).attr("y", 24);
+    t.append("tspan").attr("font-size", LABEL + 2).attr("font-weight", 800).text(title);
+    t.append("tspan").attr("x", x).attr("dy", 26).attr("font-size", TICK).attr("fill", C.muted).text(sub);
+  };
+  header(xL, "Before: total passengers", "Departing segments, 2025");
+  header(xR, "After: per resident", "Departing segments ÷ population");
+  // The gap between a column's top rows and the states from outside them.
+  const gapY = rowY(top - 1) + rowH * 0.5;
+  for (const x0 of [xL, xR]) {
+    svg.append("line").attr("x1", x0).attr("x2", x0 + colW).attr("y1", gapY).attr("y2", gapY)
+      .attr("stroke", C.axis).attr("stroke-dasharray", "4 4");
+    svg.append("text").attr("x", x0 + 42).attr("y", gapY + rowH * 0.4).attr("dy", ".35em")
+      .attr("font-size", 16).attr("font-style", "italic").attr("fill", C.muted).text(`Outside the top ${top}`);
+  }
+
+  const column = (list, x0, key, rank, format, showShift) => {
+    const scale = d3.scaleLinear([0, d3.max(list, d => d[key])], [0, barMax]);
+    list.forEach((d, i) => {
+      const y = rowY(i);
+      const highlighted = color(d) !== C.faint;
+      const g = svg.append("g").attr("font-size", TICK);
+      g.append("text").attr("x", x0 + 34).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end")
+        .attr("fill", C.muted).attr("font-variant-numeric", "tabular-nums").text(`#${rank.get(d.state)}`);
+      g.append("text").attr("x", x0 + 42).attr("y", y).attr("dy", ".35em")
+        .attr("font-weight", highlighted ? 800 : 450).attr("fill", highlighted ? C.ink : C.muted).text(d.state_name);
+      const bx = x0 + 186;
+      g.append("rect").attr("x", bx).attr("y", y - rowH * 0.3).attr("height", rowH * 0.6).attr("rx", 2)
+        .attr("width", Math.max(2, scale(d[key]))).attr("fill", highlighted ? color(d) : C.grid);
+      const value = g.append("text").attr("x", bx + scale(d[key]) + 6).attr("y", y).attr("dy", ".35em")
+        .attr("font-variant-numeric", "tabular-nums").attr("fill", C.ink).text(format(d[key]));
+      if (showShift && highlighted) {
+        const shift = change(d);
+        value.append("tspan").attr("dx", 10).attr("font-weight", 800).attr("fill", color(d))
+          .text(`${shift > 0 ? "▲" : "▼"}${Math.abs(shift)}`);
+      }
+    });
+  };
+  column(left, xL, "passengers", volumeRank, v => `${d3.format(".1f")(v / 1e6)}M`);
+  column(right, xR, "departing_segments_per_resident", residentRank, d3.format(".2f"), true);
+
+  // Connectors: from the end of the left column to the start of the right one.
+  const startX = xL + colW + 12;
+  const endX = xR - 12;
+  const links = svg.append("g").attr("fill", "none");
+  for (const d of d3.sort(shown, d => color(d) === C.faint ? 0 : 1)) {
+    const y1 = rowY(left.indexOf(d));
+    const y2 = rowY(right.indexOf(d));
+    const highlighted = color(d) !== C.faint;
+    links.append("path").attr("stroke", color(d)).attr("stroke-width", highlighted ? 4 : 1.8)
+      .attr("opacity", highlighted ? 1 : 0.7)
+      .attr("d", `M${startX},${y1}C${(startX + endX) / 2},${y1} ${(startX + endX) / 2},${y2} ${endX},${y2}`);
   }
   return svg.node();
 }
 
-export function stateRankChart(rows) {
-  const top = rows.filter(r => r.year === 2025 && Number.isFinite(r.departing_segments_per_resident))
-    .sort((a, b) => d3.descending(a.departing_segments_per_resident, b.departing_segments_per_resident)).slice(0, 6);
-  const svg = plot("Top six jurisdictions by departing passenger segments per resident in 2025");
-  const x = d3.scaleLinear([0, 13.5], [90, width - 28]);
-  const y = d3.scaleBand(top.map(d => d.state_name), [26, height - 20]).padding(.24);
-  svg.append("g").attr("class", "axis").attr("transform", "translate(90,0)")
-    .call(d3.axisLeft(y).tickSize(0).tickPadding(8)).call(g => g.select(".domain").remove());
-  svg.selectAll(".axis text").style("font-size", "16px");
-  svg.append("g").selectAll("rect").data(top).join("rect")
-    .attr("x", x(0)).attr("y", d => y(d.state_name)).attr("height", y.bandwidth())
-    .attr("width", d => x(d.departing_segments_per_resident) - x(0)).attr("fill", recoveryBlue);
-  svg.append("g").selectAll("text").data(top).join("text")
-    .attr("x", d => x(d.departing_segments_per_resident) + 6)
-    .attr("y", d => y(d.state_name) + y.bandwidth() / 2).attr("dy", ".35em")
-    .attr("fill", "currentColor").attr("font-size", 17).attr("font-weight", 650)
-    .text(d => d3.format(".2f")(d.departing_segments_per_resident));
+// ----------------------------------------------------------------------------------------------- Wider
+
+/** Active nonstop routes, drawn narrow so the climb reads; the axis still starts at zero. */
+export function routesChart(rows, {width, height}) {
+  const svg = frame(width, height, "Active nonstop routes in the United States, 2015 to 2025");
+  const m = {top: 54, right: 20, bottom: 36, left: 56};
+  const x = d3.scaleLinear(d3.extent(rows, d => d.year), [m.left, width - m.right]);
+  const y = d3.scaleLinear([0, 8000], [height - m.bottom, m.top]);
+  const ticks = [0, 2000, 4000, 6000, 8000];
+  grid(svg, y, ticks, m.left, width - m.right);
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues([2015, 2020, 2025]).tickFormat(d3.format("d")).tickSizeOuter(0)).call(styleAxis);
+  svg.append("g").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).tickValues(ticks).tickFormat(d3.format("~s")).tickSize(0).tickPadding(10))
+    .call(g => styleAxis(g, {domain: false}));
+  svg.append("path").datum(rows).attr("fill", C.teal).attr("opacity", 0.12)
+    .attr("d", d3.area().x(d => x(d.year)).y0(y(0)).y1(d => y(d.active_nonstop_routes)));
+  svg.append("path").datum(rows).attr("fill", "none").attr("stroke", C.teal).attr("stroke-width", 4.5)
+    .attr("d", d3.line().x(d => x(d.year)).y(d => y(d.active_nonstop_routes)));
+  const first = rows[0];
+  const last = rows.at(-1);
+  for (const [d, anchor, dx, dy] of [[first, "start", 2, 34], [last, "end", 4, -16]]) {
+    svg.append("circle").attr("cx", x(d.year)).attr("cy", y(d.active_nonstop_routes)).attr("r", 6.5).attr("fill", C.teal);
+    svg.append("text").attr("x", x(d.year) + dx).attr("y", y(d.active_nonstop_routes) + dy).attr("text-anchor", anchor)
+      .attr("font-size", LABEL + 2).attr("font-weight", 800).text(int(d.active_nonstop_routes));
+  }
   return svg.node();
 }
 
-export function posterRoutesTrend(rows) {
-  const chart = routesTrend(rows, {year: 2025, width: 560, height: 300});
-  chart.style.setProperty("--viz-s1", networkTeal);
-  const svg = d3.select(chart).select("svg");
-  svg.selectAll(".axis text").style("font-size", "16px");
-  svg.selectChildren("text.label").style("font-size", "18px").attr("font-weight", 700);
-  return chart;
+const HUB_SERIES = [
+  {name: TIERS[0], label: "Large hubs", color: C.red, width: 4.5}, // lost share: red, as falls are in the population chart
+  {name: TIERS[1], label: "Medium hubs", color: C.faint, width: 3.5, dash: "9 6"},
+  {name: TIERS[2], label: "Small airports", color: C.teal, width: 4.5}
+];
+
+export function hubShareChart(rows, {width, height}) {
+  const svg = frame(width, height, "Change in share of national passengers since 2015 for airport groups fixed at their 2015 membership");
+  const m = {top: 14, right: 250, bottom: 36, left: 56};
+  const data = rows.filter(d => TIERS.includes(d.series));
+  const x = d3.scaleLinear(d3.extent(data, d => d.year), [m.left, width - m.right]);
+  const y = d3.scaleLinear([-4, 3], [height - m.bottom, m.top]);
+  const ticks = [-4, -3, -2, -1, 0, 1, 2, 3];
+  // Shade the "lost share" half, as the on-time chart shades its "fell" half.
+  svg.append("rect").attr("x", m.left).attr("y", y(0)).attr("width", width - m.left - m.right)
+    .attr("height", y(-4) - y(0)).attr("fill", C.wash);
+  grid(svg, y, ticks, m.left, width - m.right);
+  svg.append("text").attr("x", m.left + 8).attr("y", y(-4) - 8).attr("font-size", TICK).attr("font-weight", 700)
+    .attr("fill", C.red).text("↓ Lost share");
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues([2015, 2020, 2025]).tickFormat(d3.format("d")).tickSizeOuter(0)).call(styleAxis);
+  svg.append("g").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).tickValues(ticks).tickFormat(v => (v === 0 ? "0" : d3.format("+d")(v))).tickSize(0).tickPadding(10))
+    .call(g => styleAxis(g, {domain: false}));
+  svg.append("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0))
+    .attr("stroke", C.ink).attr("stroke-width", 1.5);
+  const last = d3.max(data, d => d.year);
+  const ends = [];
+  for (const s of HUB_SERIES) {
+    const line = data.filter(d => d.series === s.name);
+    svg.append("path").datum(line).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", s.width)
+      .attr("stroke-dasharray", s.dash ?? null)
+      .attr("d", d3.line().x(d => x(d.year)).y(d => y(d.share_change_from_2015_pp)));
+    const end = line.find(d => d.year === last);
+    svg.append("circle").attr("cx", x(last)).attr("cy", y(end.share_change_from_2015_pp)).attr("r", 5).attr("fill", s.color);
+    ends.push({s, end, y: y(end.share_change_from_2015_pp)});
+  }
+  for (const {s, end, y: ly} of dodge(ends, 28, m.top + 10, height - m.bottom - 10)) {
+    const t = svg.append("text").attr("x", x(last) + 12).attr("y", ly).attr("dy", ".35em").attr("font-size", LABEL);
+    t.append("tspan").attr("font-weight", 750).text(s.label);
+    t.append("tspan").attr("dx", 8).attr("font-weight", 800).attr("fill", s.dash ? C.muted : s.color) // light gray is too faint for text
+      .text(d3.format("+.1f")(end.share_change_from_2015_pp));
+  }
+  return svg.node();
 }
 
-export function posterHubShare(fixedRows) {
-  const chart = shareChangeChart(fixedRows, {width: 650, visible: TIERS});
-  chart.style.setProperty("--viz-s2", "#526174");
-  const svg = d3.select(chart).select("svg");
-  svg.selectAll(".axis text").style("font-size", "16px");
-  svg.selectChildren(".axis-title").text("Passenger share change since 2015 (percentage points)").style("font-size", "17px");
-  svg.selectAll("tspan.label, tspan.label-2").style("font-size", "16px");
-  svg.selectChildren("path").filter(d => Array.isArray(d) && d[0]?.series === "Large hub")
-    .attr("stroke-width", 3.5);
-  return chart;
-}
+/** Nashville's active nonstop destinations: kept since 2015, new since 2015, and dropped. */
+export function nashvilleMap(routes, states, {width, height}) {
+  const svg = frame(width, height, "Map of Nashville's active nonstop destinations in 2015 and 2025");
+  const legendH = 40;
+  // Lower 48 only: Nashville's one route outside it (San Juan) is named under the map instead.
+  const projection = d3.geoAlbers().fitExtent([[6, legendH + 6], [width - 6, height - 6]], states);
+  const offMap = new Set(["AK", "HI", "PR", "VI", "GU", "AS", "MP"]);
+  const path = d3.geoPath(projection);
+  svg.append("g").selectAll("path").data(states.features).join("path")
+    .attr("d", path).attr("fill", C.land).attr("stroke", C.surface).attr("stroke-width", 1.5);
 
-export function posterPaceScatter(rows) {
-  const chart = paceScatter(rows, {width: 590, labelled: ["EWR", "DCA", "SFO"]});
-  chart.style.setProperty("--viz-s1", reliabilityRed);
-  chart.style.setProperty("--viz-wash", "#f6e7e4");
-  const svg = d3.select(chart).select("svg");
-  svg.selectAll(".axis text").style("font-size", "15px");
-  svg.selectAll(".axis-title, .label, .label-2").style("font-size", "16px");
-  // Spell out the true departure change for points drawn at the plotting cap.
-  const airportByCode = new Map(rows.map(row => [row.airport, row]));
-  svg.selectChildren("text.label").text(function () {
-    const airport = airportByCode.get(this.textContent.replace(" →", ""));
-    return airport ? `${airport.airport} ${d3.format("+.0f")(airport.traffic_change_pct)}% →` : this.textContent;
+  const origin = routes.find(d => d.status === "origin");
+  const [ox, oy] = projection([origin.lon, origin.lat]);
+  const placed = routes.filter(d => d.status !== "origin").map(d => ({...d, p: offMap.has(d.state) ? null : projection([d.lon, d.lat])}));
+  const style = {
+    kept: {color: "#bcc6d2", width: 1.6, opacity: 1, label: "Kept"},
+    new: {color: C.teal, width: 3.2, opacity: 0.95, label: "New"},
+    dropped: {color: C.red, width: 2.5, opacity: 0.9, dash: "6 5", label: "Dropped"}
+  };
+  const arc = ([x, y]) => {
+    const mx = (ox + x) / 2;
+    const my = (oy + y) / 2;
+    const bend = 0.18;
+    return `M${ox},${oy}Q${mx - (y - oy) * bend},${my + (x - ox) * bend} ${x},${y}`;
+  };
+  const drawable = placed.filter(d => d.p);
+  for (const status of ["kept", "dropped", "new"]) {
+    const s = style[status];
+    const group = svg.append("g").attr("fill", "none");
+    for (const d of drawable.filter(d => d.status === status)) {
+      group.append("path").attr("d", arc(d.p)).attr("stroke", s.color).attr("stroke-width", s.width)
+        .attr("opacity", s.opacity).attr("stroke-dasharray", s.dash ?? null);
+      group.append("circle").attr("cx", d.p[0]).attr("cy", d.p[1]).attr("r", 4.5).attr("fill", s.color);
+    }
+  }
+  // Name the farthest new destinations, so the reach is concrete.
+  const far = d3.sort(drawable.filter(d => d.status === "new"), d => -Math.hypot(d.p[0] - ox, d.p[1] - oy));
+  const named = [];
+  for (const d of far) {
+    if (named.length === 5) break;
+    if (Math.hypot(d.p[0] - ox, d.p[1] - oy) < 0.3 * width) continue; // keep clear of the Nashville label
+    if (named.every(n => Math.hypot(n.p[0] - d.p[0], n.p[1] - d.p[1]) > 90)) named.push(d);
+  }
+  for (const d of named) {
+    // Above the dot, kept inside the map; the arcs fan out below and beside each destination.
+    const text = `${d.city.split(",")[0].split("/")[0]}, ${d.state}`;
+    const half = text.length * TICK * 0.28;
+    svg.append("text").attr("x", Math.max(half + 4, Math.min(width - half - 4, d.p[0]))).attr("y", d.p[1] - 14)
+      .attr("text-anchor", "middle").attr("font-size", TICK).attr("font-weight", 650)
+      .attr("stroke", C.surface).attr("stroke-width", 5).attr("paint-order", "stroke")
+      .text(text);
+  }
+  // Destinations outside the lower 48 (San Juan): a route that runs off the map's bottom-right edge, with an arrow.
+  const offMapRoutes = placed.filter(d => !d.p);
+  offMapRoutes.forEach((d, i) => {
+    const s = style[d.status];
+    const ex = width - 24;
+    const ey = height - 46 - i * 34;
+    svg.append("path").attr("d", arc([ex, ey])).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", s.width)
+      .attr("opacity", s.opacity).attr("stroke-dasharray", s.dash ?? null);
+    const angle = Math.atan2(ey - oy, ex - ox) * 180 / Math.PI;
+    svg.append("path").attr("d", "M0,-8L14,0L0,8Z").attr("fill", s.color)
+      .attr("transform", `translate(${ex},${ey}) rotate(${angle})`);
+    svg.append("text").attr("x", ex + 8).attr("y", ey - 16).attr("text-anchor", "end").attr("font-size", TICK).attr("font-weight", 650)
+      .attr("stroke", C.surface).attr("stroke-width", 5).attr("paint-order", "stroke")
+      .text(`${d.city.split(",")[0].split("/")[0]}, ${d.state}`);
   });
-  // The shared scatterplot draws its two zero references as direct SVG lines.
-  svg.selectChildren("line")
-    .style("stroke", "#526174")
-    .attr("stroke-width", function () { return this.getAttribute("y1") === this.getAttribute("y2") ? 2 : 1.5; });
-  return chart;
+  svg.append("circle").attr("cx", ox).attr("cy", oy).attr("r", 13).attr("fill", C.ink)
+    .attr("stroke", C.surface).attr("stroke-width", 3.5);
+  svg.append("text").attr("x", ox + 4).attr("y", oy + 42).attr("text-anchor", "middle")
+    .attr("font-size", LABEL + 4).attr("font-weight", 800)
+    .attr("stroke", C.surface).attr("stroke-width", 6).attr("paint-order", "stroke").text("Nashville");
+
+  const counts = d3.rollup(placed, v => v.length, d => d.status);
+  let lx = 4;
+  for (const status of ["new", "kept", "dropped"]) {
+    const s = style[status];
+    const g = svg.append("g").attr("transform", `translate(${lx},${legendH / 2})`);
+    g.append("line").attr("x1", 0).attr("x2", 34).attr("stroke", s.color).attr("stroke-width", s.width + 1)
+      .attr("stroke-dasharray", s.dash ?? null);
+    const text = `${s.label} (${counts.get(status) ?? 0})`;
+    g.append("text").attr("x", 42).attr("dy", ".35em").attr("font-size", TICK).text(text);
+    lx += 42 + text.length * TICK * 0.55 + 34; // the chart is drawn before it is attached, so text is not measurable
+  }
+  return svg.node();
 }
 
-export function seatChart(rows) {
-  const points = rows.filter(d => d.year === 2025 && d.seats > 0 && d.nonstop_destinations > 0);
-  const hilo = points.find(d => d.airport === "ITO");
-  const hiloSeats = hilo ? d3.format(",")(hilo.seats) : "";
-  const hiloNote = hilo ? `. Hilo had ${hiloSeats} departing seats and ${hilo.nonstop_destinations} active nonstop destinations.` : "";
-  const svg = plot(`Departing seats and active nonstop destinations by airport in 2025${hiloNote}`);
-  const x = d3.scaleLog([1, 220], [margin.left, width - margin.right]);
-  const y = d3.scaleLog([100, 1e8], [height - margin.bottom, margin.top]);
-  axes(svg, d3.axisBottom(x).tickValues([1, 2, 5, 10, 20, 50, 100, 200]).tickFormat(d3.format("d")),
-    d3.axisLeft(y).tickValues([100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8]).tickFormat(d3.format("~s")));
-  svg.append("g").selectAll("circle").data(points).join("circle")
-    .attr("cx", d => x(d.nonstop_destinations)).attr("cy", d => y(d.seats))
-    .attr("r", d => d === hilo ? 6 : 2.7).attr("fill", d => d === hilo ? networkTeal : "#526174")
-    .attr("opacity", d => d === hilo ? 1 : .6);
-  if (hilo) {
-    const cx = x(hilo.nonstop_destinations);
-    const cy = y(hilo.seats);
-    const labelX = cx + 16;
-    svg.append("line").attr("x1", cx + 5).attr("y1", cy - 4)
-      .attr("x2", labelX - 3).attr("y2", cy - 13).attr("stroke", networkTeal);
-    const label = svg.append("text").attr("x", labelX).attr("y", cy - 47).attr("fill", networkTeal);
-    label.append("tspan").attr("font-size", 19).attr("font-weight", 700).text("Hilo");
-    label.append("tspan").attr("x", labelX).attr("dy", 17).attr("font-size", 15).text(`${hiloSeats} departing seats`);
-    label.append("tspan").attr("x", labelX).attr("dy", 17).attr("font-size", 15)
-      .text(`${hilo.nonstop_destinations} active destinations`);
+/** Airports with about as many seats as the focus airport (80-125% of its seats), one dot each, stacked by their
+ *  number of active nonstop destinations. */
+export function seatPeers(rows, {width, height, focus = "ITO", low = 0.8, high = 1.25, named = {EYW: "Key West"}}) {
+  const year = d3.max(rows, d => d.year);
+  const all = rows.filter(d => d.year === year);
+  const target = all.find(d => d.airport === focus);
+  const peers = all.filter(d => d.seats >= target.seats * low && d.seats <= target.seats * high);
+  const median = d3.median(peers.filter(d => d !== target), d => d.nonstop_destinations);
+  const svg = frame(width, height, `Active nonstop destinations at the ${peers.length} airports with ${low * 100}-${high * 100}% of Hilo's seats in ${year}`);
+  const m = {top: 20, right: 20, bottom: 66, left: 20};
+  const x = d3.scaleLinear([0, Math.max(35, d3.max(peers, d => d.nonstop_destinations))], [m.left, width - m.right]);
+  const r = Math.min(14, (width - m.left - m.right) / 42);
+  const base = height - m.bottom - r - 4;
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
+    .call(d3.axisBottom(x).ticks(7).tickSizeOuter(0)).call(styleAxis);
+  svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 12).attr("text-anchor", "middle")
+    .attr("font-size", TICK).attr("fill", C.muted).text("Places each airport flies to nonstop, 2025 →");
+  // Stack airports that share a value, so every one stays visible.
+  const stacks = d3.group(d3.sort(peers, d => d === target ? 0 : 1), d => d.nonstop_destinations);
+  for (const [value, list] of stacks) {
+    list.forEach((d, i) => {
+      svg.append("circle").attr("cx", x(value)).attr("cy", base - i * (2 * r + 3)).attr("r", d === target ? r + 3 : r)
+        .attr("fill", d === target ? C.teal : "#bcc6d2").attr("stroke", d === target ? C.ink : C.surface)
+        .attr("stroke-width", d === target ? 3 : 2);
+    });
   }
-  svg.append("text").attr("x", margin.left).attr("y", 17).attr("font-size", 16)
-    .attr("fill", "currentColor").text("Departing seats");
-  svg.append("text").attr("x", width / 2).attr("y", height - 3).attr("text-anchor", "middle")
-    .attr("font-size", 16).attr("fill", "currentColor").text("Active nonstop destinations");
+  const top = m.top + 34;
+  svg.append("line").attr("x1", x(median)).attr("x2", x(median)).attr("y1", top).attr("y2", height - m.bottom)
+    .attr("stroke", C.ink).attr("stroke-width", 2).attr("stroke-dasharray", "6 5");
+  svg.append("text").attr("x", x(median) + 10).attr("y", top + 6).attr("font-size", LABEL).attr("font-weight", 750)
+    .text(`Similar airports: median ${median}`);
+  // Name a few comparison airports, so each dot reads as a real place.
+  for (const d of peers.filter(p => p.airport in named)) {
+    const level = stacks.get(d.nonstop_destinations).indexOf(d);
+    const cy = base - level * (2 * r + 3);
+    const nearEnd = x(d.nonstop_destinations) > width - m.right - 140;
+    svg.append("text").attr("x", x(d.nonstop_destinations) + (nearEnd ? r : -r)).attr("y", cy - r - 10)
+      .attr("text-anchor", nearEnd ? "end" : "start")
+      .attr("font-size", TICK).attr("font-weight", 650).text(`${named[d.airport]}: ${d.nonstop_destinations}`);
+  }
+  const tx = x(target.nonstop_destinations);
+  const ty = base - 2 * r - 52;
+  svg.append("line").attr("x1", tx).attr("x2", tx).attr("y1", ty + 8).attr("y2", base - r - 6).attr("stroke", C.teal).attr("stroke-width", 2);
+  svg.append("text").attr("x", tx - r).attr("y", ty).attr("font-size", LABEL + 2).attr("font-weight", 800).attr("fill", C.teal)
+    .text(`Hilo: ${target.nonstop_destinations}`);
+  return svg.node();
+}
+
+// ----------------------------------------------------------------------------------------------- Later
+
+export function onTimeScatter(rows, {width, height, labelled = ["DCA", "EWR", "SFO"], focus = "BNA"}) {
+  const svg = frame(width, height, "Change in performed departures and in on-time arrival rate, 2018 to 2025, at busy airports");
+  const m = {top: 40, right: 24, bottom: 84, left: 64};
+  const cap = 50;
+  const x = d3.scaleLinear([-40, cap], [m.left, width - m.right]);
+  const y = d3.scaleLinear([-10, 4], [height - m.bottom, m.top]);
+  const yTicks = [-10, -8, -6, -4, -2, 0, 2, 4];
+  svg.append("rect").attr("x", m.left).attr("y", y(0)).attr("width", width - m.left - m.right)
+    .attr("height", y(-10) - y(0)).attr("fill", C.wash);
+  grid(svg, y, yTicks, m.left, width - m.right);
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues([-40, -20, 0, 20, 40]).tickFormat(v => `${d3.format("+d")(v).replace("+0", "0")}%`).tickSizeOuter(0))
+    .call(styleAxis);
+  svg.append("g").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).tickValues(yTicks).tickFormat(v => (v === 0 ? "0" : d3.format("+d")(v))).tickSize(0).tickPadding(10))
+    .call(g => styleAxis(g, {domain: false}));
+  svg.append("line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0))
+    .attr("stroke", C.ink).attr("stroke-width", 2);
+  svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.top).attr("y2", height - m.bottom).attr("stroke", C.axis);
+  svg.append("text").attr("x", m.left - 56).attr("y", 20).attr("font-size", TICK).attr("fill", C.muted)
+    .text("Change in on-time arrival rate (points)");
+  svg.append("text").attr("x", (m.left + width - m.right) / 2).attr("y", height - 34).attr("text-anchor", "middle")
+    .attr("font-size", TICK).attr("fill", C.muted).text("Change in flights, 2018 to 2025");
+  svg.append("text").attr("x", x(0) - 10).attr("y", height - 8).attr("text-anchor", "end").attr("font-size", TICK)
+    .attr("fill", C.muted).text("← Fewer flights");
+  svg.append("text").attr("x", x(0) + 10).attr("y", height - 8).attr("font-size", TICK)
+    .attr("fill", C.muted).text("More flights →");
+  svg.append("text").attr("x", width - m.right - 8).attr("y", y(-10) - 12).attr("text-anchor", "end")
+    .attr("font-size", LABEL).attr("font-weight", 750).attr("fill", C.red).text("↓ On-time rate fell");
+  svg.append("text").attr("x", width - m.right - 8).attr("y", m.top + 22).attr("text-anchor", "end")
+    .attr("font-size", TICK).attr("fill", C.muted).text("↑ On-time rate rose");
+
+  const cx = d => x(Math.min(d.traffic_change_pct, cap));
+  const cy = d => y(d.on_time_change_pp);
+  svg.append("g").selectAll("circle").data(rows.filter(d => d.airport !== focus)).join("circle")
+    .attr("cx", cx).attr("cy", cy).attr("r", 7).attr("fill", C.red).attr("opacity", 0.75)
+    .attr("stroke", C.surface).attr("stroke-width", 1.5);
+  const label = (d, text, {bold = false, color = C.ink} = {}) => {
+    const flip = cx(d) > width - m.right - 160;
+    svg.append("text").attr("x", cx(d) + (flip ? -13 : 13)).attr("y", cy(d)).attr("dy", ".35em")
+      .attr("text-anchor", flip ? "end" : "start").attr("font-size", bold ? LABEL : TICK).attr("font-weight", bold ? 800 : 650)
+      .attr("fill", color).attr("stroke", C.surface).attr("stroke-width", 5).attr("paint-order", "stroke").text(text);
+  };
+  for (const d of rows.filter(d => labelled.includes(d.airport))) label(d, d.airport);
+  for (const d of rows.filter(d => d.traffic_change_pct > cap)) label(d, `${d.airport} ${d3.format("+.0f")(d.traffic_change_pct)}% →`);
+  const f = rows.find(d => d.airport === focus);
+  if (f) {
+    svg.append("circle").attr("cx", cx(f)).attr("cy", cy(f)).attr("r", 11).attr("fill", C.ink)
+      .attr("stroke", C.surface).attr("stroke-width", 3);
+    label(f, "Nashville", {bold: true});
+  }
+  return svg.node();
+}
+
+/** On-time arrival rate in 2018 and 2025 at the busiest airports, plus Nashville. */
+export function busiestDumbbell(rows, {width, height, count = 10, focus = "BNA"}) {
+  const busiest = d3.sort(rows, d => -d.valid_arrivals_2025).slice(0, count);
+  const extra = rows.find(d => d.airport === focus && !busiest.includes(d));
+  const list = extra ? [...busiest, extra] : busiest;
+  const svg = frame(width, height, "On-time arrival rate in 2018 and 2025 at the ten busiest airports and Nashville");
+  const m = {top: 44, right: 140, bottom: 34, left: 210};
+  const x = d3.scaleLinear([70, 90], [m.left, width - m.right]);
+  const gapAfter = extra ? 0.6 : 0;
+  const rowH = (height - m.top - m.bottom) / (list.length + gapAfter);
+  const rowY = i => m.top + (i + 0.5 + (extra && i === list.length - 1 ? gapAfter : 0)) * rowH;
+  const ticks = [70, 75, 80, 85, 90];
+  svg.append("g").selectAll("line").data(ticks).join("line").attr("x1", x).attr("x2", x)
+    .attr("y1", m.top - 6).attr("y2", height - m.bottom).attr("stroke", C.grid);
+  svg.append("g").attr("transform", `translate(0,${height - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues(ticks).tickFormat(v => `${v}%`).tickSize(0).tickPadding(8))
+    .call(g => styleAxis(g, {domain: false}));
+  // Key, drawn as the two dots it explains.
+  const key = svg.append("g").attr("transform", `translate(${m.left},18)`).attr("font-size", TICK);
+  key.append("circle").attr("r", 8).attr("fill", C.surface).attr("stroke", C.muted).attr("stroke-width", 3);
+  key.append("text").attr("x", 16).attr("dy", ".35em").attr("fill", C.muted).text("2018");
+  key.append("circle").attr("cx", 90).attr("r", 8).attr("fill", C.red);
+  key.append("text").attr("x", 106).attr("dy", ".35em").text("2025");
+  svg.append("text").attr("x", width - 4).attr("y", 18).attr("dy", ".35em").attr("text-anchor", "end")
+    .attr("font-size", TICK).attr("fill", C.muted).text("Change");
+
+  list.forEach((d, i) => {
+    const y = rowY(i);
+    const isFocus = d.airport === focus;
+    const g = svg.append("g").attr("font-size", TICK);
+    g.append("text").attr("x", m.left - 16).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end")
+      .attr("font-weight", isFocus ? 800 : 500).text(d.city.split(",")[0].split("/")[0]);
+    g.append("line").attr("x1", x(d.on_time_rate_pct_2018)).attr("x2", x(d.on_time_rate_pct_2025)).attr("y1", y).attr("y2", y)
+      .attr("stroke", C.red).attr("stroke-width", 4).attr("opacity", 0.45);
+    g.append("circle").attr("cx", x(d.on_time_rate_pct_2018)).attr("cy", y).attr("r", 8)
+      .attr("fill", C.surface).attr("stroke", C.muted).attr("stroke-width", 3);
+    g.append("circle").attr("cx", x(d.on_time_rate_pct_2025)).attr("cy", y).attr("r", isFocus ? 10 : 8)
+      .attr("fill", isFocus ? C.ink : C.red);
+    g.append("text").attr("x", width - 4).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end")
+      .attr("font-variant-numeric", "tabular-nums").attr("font-weight", isFocus ? 800 : 600)
+      .text(`${d3.format("+.1f")(d.on_time_change_pp)}`);
+  });
+  if (extra) {
+    const y = m.top + count * rowH + gapAfter * rowH * 0.5;
+    svg.append("line").attr("x1", 0).attr("x2", width).attr("y1", y).attr("y2", y)
+      .attr("stroke", C.axis).attr("stroke-dasharray", "4 4");
+  }
   return svg.node();
 }

@@ -6,433 +6,491 @@ footer: null
 ---
 
 <style>
-  .poster-sheet {
-    --poster-navy: #17365d;
-    --poster-ink: #172b40;
-    --poster-muted: #526174;
-    --poster-blue: #245b98;
-    --poster-teal: #08766e;
-    --poster-red: #b33e2e;
-    --poster-purple: #57068c;
-    --poster-rule: #cdd5df;
-    --poster-paper: #f5f7fa;
-    --poster-panel: #e8edf4;
-    --viz-ink: var(--poster-ink);
-    --viz-ink-2: var(--poster-muted);
-    --viz-muted: var(--poster-muted);
-    --viz-axis: #94a6b9;
-    --viz-grid: #dce4ec;
-    --viz-surface: white;
-    --viz-s1: var(--poster-blue);
-    --viz-s2: var(--poster-red);
-    --viz-s3: var(--poster-teal);
-    --viz-s4: #70478e;
-    --viz-wash: #f8e6e2;
-    --viz-tip-bg: white;
-    color: var(--poster-ink);
-    color-scheme: light;
-    background: var(--poster-paper);
-    font: 15px/1.34 system-ui, sans-serif;
+  /* The poster is one fixed sheet, 36 x 24 in (3456 x 2304 CSS px at 96 px per inch). Print uses it as is; on
+     screen it is scaled down to the window's width, so the screen is an exact preview of the print.
+     Every class starts with "ps-" so neither Framework's styles (.card, .hero) nor the site's can reach in. */
+  .ps-stage { width: 100%; overflow: hidden; background: #dfe5ec; }
+  #observablehq-main .ps-sheet {
+    --navy: #17365d; --ink: #172b40; --muted: #526174; --rule: #cdd5df; --paper: #f5f7fa; --tint: #f1ecfd; --tint-rule: #ddd2f6;
+    --blue: #24589e; --teal: #00756a; --red: #c8452c; --purple: #57068c; /* validated act colors; teal darkened for text */
+    width: 3456px; height: 2304px; box-sizing: border-box; padding: 40px 48px 30px;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 24px;
+    transform-origin: 0 0; background: var(--paper); color: var(--ink); color-scheme: light;
+    font: 23px/1.3 system-ui, "Segoe UI", sans-serif; letter-spacing: 0;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
   }
+  #observablehq-main .ps-sheet :is(h1, h2, h3, p, ul, dl, dd, figure, table) {
+    color: inherit; max-width: none; margin: 0; padding: 0; border: 0; font-family: inherit; letter-spacing: inherit;
+  }
+  #observablehq-main .ps-sheet a { color: inherit; text-decoration: none; }
 
-  .poster {
-    display: grid; gap: 1em; min-height: 100svh;
-    padding: 1.15em; box-sizing: border-box;
+  /* Header */
+  .ps-header { display: flex; align-items: end; gap: 40px; padding-bottom: 16px; border-bottom: 3px solid var(--navy); }
+  .ps-masthead { display: grid; gap: 4px; }
+  /* The capsule machine from the website's homepage, filled with the poster's three act colors. */
+  .ps-machine { width: 150px; height: auto; flex: none; margin-bottom: -6px; }
+  .ps-kicker { color: var(--purple); font-size: 21px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  #observablehq-main .ps-sheet h1 { color: var(--navy); font: 700 124px/.9 Georgia, serif; letter-spacing: -.04em; }
+  .ps-titling { display: grid; gap: 8px; padding-bottom: 8px; flex: 1; }
+  #observablehq-main .ps-sheet .ps-subtitle { color: var(--navy); font: 700 44px/1.05 Georgia, serif; }
+  #observablehq-main .ps-sheet .ps-deck { color: var(--muted); font-size: 27px; max-width: 1500px; }
+  .ps-byline { display: grid; justify-items: end; gap: 12px; padding-bottom: 8px; }
+  .ps-authors { display: grid; gap: 6px; padding-left: 22px; border-left: 2px solid var(--rule); font-size: 25px; }
+  .ps-authors span { color: var(--muted); margin-left: 12px; font-size: 22px; }
+  .ps-print button {
+    border: 1px solid var(--rule); border-radius: 8px; background: white; color: var(--purple);
+    padding: 8px 16px; font: 700 20px system-ui, sans-serif; cursor: pointer;
   }
-  #observablehq-main .poster :is(h1, h2, h3, p) {
-    color: inherit; max-width: none; margin: 0; padding: 0; border: 0;
-  }
-  #observablehq-main .poster p { line-height: 1.29; }
-  #observablehq-main .poster h1 {
-    color: var(--poster-navy);
-    font: 700 clamp(2.65rem, 5.5vw, 6.2rem)/.93 Georgia, serif;
-    letter-spacing: -.044em;
-  }
-  #observablehq-main .poster h2 {
-    color: var(--poster-navy); font: 800 .88em/1.15 system-ui, sans-serif;
-    letter-spacing: .09em; text-transform: uppercase;
-  }
-  #observablehq-main .poster h3 {
-    color: var(--poster-navy); font: 700 1.43em/1.03 Georgia, serif;
-  }
-  #observablehq-main .poster a { color: var(--poster-navy); }
-  #observablehq-main .poster h3 a { color: inherit; }
-  #observablehq-main .poster a:focus-visible { outline-color: var(--poster-purple); }
+  .ps-print button:disabled { opacity: .6; cursor: wait; }
+  .ps-print-status { font-size: 20px; color: var(--red); margin-right: 12px; }
 
-  .poster-header {
-    display: flex; justify-content: space-between; align-items: end; gap: 1.4em;
-    padding-bottom: .7em; border-bottom: 2px solid var(--poster-navy);
-  }
-  .poster-masthead, .poster-byline { display: grid; gap: .31em; }
-  #observablehq-main .poster .poster-subtitle { font: 700 1.65em/1.08 Georgia, serif; }
-  #observablehq-main .poster .poster-deck { font-size: .98em; color: var(--poster-muted); }
-  .poster-byline { justify-items: end; gap: .75em; }
-  .poster-authors {
-    display: grid; gap: .22em; border-left: 1px solid var(--poster-rule);
-    padding-inline-start: .8em; font-size: .91em;
-  }
-  .poster-authors span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4em; }
-  .poster-authors a { font-size: .9em; }
-  .poster-label {
-    display: block; color: var(--panel-accent, var(--poster-navy));
-    font-size: .79em; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
-  }
-  .poster-masthead .poster-label { color: var(--poster-purple); }
+  /* Body: research context | story | conclusion */
+  .ps-body { display: grid; grid-template-columns: 420px minmax(0, 1fr) 430px; gap: 28px; min-height: 0; }
+  .ps-rail { display: flex; flex-direction: column; gap: 18px; min-height: 0; font-size: 23px; line-height: 1.28; }
+  .ps-box { display: grid; align-content: start; gap: 10px; padding: 18px 22px; border: 1px solid var(--tint-rule); border-radius: 12px; background: var(--tint); }
+  .ps-grow { flex: 1; }
+  #observablehq-main .ps-sheet h2 { color: var(--navy); font: 800 20px/1.15 system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
+  .ps-rail ul { list-style: none; display: grid; gap: 8px; }
+  .ps-qgroup { display: grid; gap: 6px; }
+  .ps-qgroup + .ps-qgroup { margin-top: 4px; }
+  .ps-qgroup > strong { font: 700 27px/1.1 Georgia, serif; color: var(--c); }
+  .ps-qgroup li { position: relative; padding-left: 18px; font-size: 22px; }
+  .ps-qgroup li::before { content: ""; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .ps-methods { display: grid; gap: 10px; }
+  .ps-methods dt { font-weight: 750; }
+  .ps-methods dd { font-size: 21.5px; }
+  #observablehq-main .ps-sheet .ps-takeaway { color: var(--navy); font: 700 44px/1.05 Georgia, serif; margin-bottom: 4px; }
+  .ps-who { display: grid; gap: 10px; margin-top: 4px; }
+  .ps-who div { padding: 10px 14px; border-radius: 10px; background: white; border-left: 6px solid var(--c); }
+  .ps-who b { display: block; color: var(--c); font-size: 18px; letter-spacing: .08em; text-transform: uppercase; }
+  .ps-actions { gap: 18px !important; font-size: 24px; }
+  .ps-actions strong { display: block; color: var(--navy); }
+  .ps-qr { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
+  .ps-qr img { width: 200px; height: 200px; image-rendering: pixelated; }
+  .ps-qr strong { display: block; color: var(--navy); font: 700 29px/1.1 Georgia, serif; margin-bottom: 6px; }
+  .ps-qr span { color: var(--muted); font-size: 20px; }
 
-  .poster-story {
-    display: grid; grid-template-columns: minmax(145px, 15fr) minmax(0, 70fr) minmax(145px, 15fr); gap: .68em;
-  }
-  .poster-findings, .poster-rail, .poster-grid { display: grid; gap: .65em; min-width: 0; }
-  .poster-rail { align-content: start; align-self: start; font-size: .91em; }
-  .poster-findings { grid-template-rows: auto auto auto; }
-  #observablehq-main #poster-findings-title {
-    display: flex; align-items: center; gap: .7em;
-    font-size: .98em; color: var(--poster-navy);
-  }
-  #poster-findings-title::after { content: ""; flex: 1; border-top: 1px solid var(--poster-rule); }
-  .poster-grid-primary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .poster-grid-support {
-    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
-    border-block: 1px solid var(--poster-rule); background: white;
-  }
+  /* Story: three acts, read left to right and top to bottom */
+  .ps-story { display: grid; grid-template-rows: minmax(0, 1.06fr) auto minmax(0, 1.2fr) auto minmax(0, .9fr); gap: 12px; min-height: 0; }
+  .ps-act { display: grid; gap: 22px; min-height: 0; }
+  .ps-busier { grid-template-columns: 2.05fr 1.05fr 2.9fr; --accent: var(--blue); }
+  .ps-wider { grid-template-columns: 1.2fr 1.3fr 2.15fr 1.55fr; --accent: var(--teal); }
+  .ps-later { grid-template-columns: 2.3fr 2.2fr; --accent: var(--red); }
+  .ps-turn { display: flex; align-items: center; gap: 18px; color: var(--navy); font: italic 600 27px/1.2 Georgia, serif; }
+  .ps-turn::before, .ps-turn::after { content: ""; flex: 1; border-top: 2px solid var(--rule); }
+  .ps-turn b { font: 800 20px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
-  .poster-panel, .poster-context {
-    display: flex; flex-direction: column; min-width: 0; gap: .44em;
-    padding: .71em; border-radius: .48em; border: 1px solid var(--poster-rule);
+  .ps-panel {
+    position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0;
+    padding: 18px 24px; background: white; border: 1px solid var(--rule); border-radius: 12px;
   }
-  .poster-panel { background: white; }
-  .poster-grid-support > .poster-panel { border: 0; border-radius: 0; }
-  .poster-grid-support > .poster-panel + .poster-panel { border-inline-start: 1px solid var(--poster-rule); }
-  .poster-primary { border-top: .28em solid var(--panel-accent); }
-  #observablehq-main .poster-primary h3 { font-size: 2.05em; }
-  .poster-big { --panel-accent: var(--poster-blue); }
-  .poster-wide { --panel-accent: var(--poster-teal); --viz-s1: var(--poster-teal); }
-  .poster-late { --panel-accent: var(--poster-red); --viz-s1: var(--poster-red); }
-  .poster-stat {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .12em .4em;
-    color: var(--panel-accent);
+  .ps-panel.ps-lead { border-top: 8px solid var(--accent); padding-top: 14px; }
+  /* The arrow that carries the eye from one panel to the next. */
+  .ps-panel + .ps-panel::before {
+    content: "→"; position: absolute; left: -23px; top: 50%; transform: translateY(-50%); z-index: 1;
+    width: 24px; text-align: center; color: var(--accent); background: var(--paper); font: 900 30px/1.4 system-ui, sans-serif;
   }
-  .poster-stat strong {
-    font: 700 3.65em/.91 Georgia, serif; letter-spacing: -.052em; white-space: nowrap;
-  }
-  .poster-stat span {
-    color: var(--poster-ink); font-weight: 650; line-height: 1.14;
-  }
-  .poster-stat span small { display: block; font-size: .86em; font-weight: 450; color: var(--poster-muted); }
-  #observablehq-main .poster .poster-insight { font-size: .85em; }
-  .poster-primary .poster-insight { padding-top: .34em !important; border-top: 1px solid var(--poster-rule) !important; }
-  .poster-table { margin: 0; width: 100%; max-width: none; font: inherit; font-size: .86em; font-variant-numeric: tabular-nums; }
-  .poster-table :is(th, td) {
-    color: var(--poster-ink); padding: .25em .12em; border-bottom: 1px solid var(--poster-rule); text-align: left;
-  }
-  .poster-table :is(th, td):last-child { text-align: right; white-space: nowrap; }
+  .ps-head { display: grid; gap: 4px; }
+  .ps-bridge { color: var(--accent); font: italic 600 22px/1.2 Georgia, serif; margin-bottom: 4px; }
+  .ps-label { color: var(--accent); font-size: 18px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  #observablehq-main .ps-sheet h3 { color: var(--navy); font: 700 36px/1.05 Georgia, serif; }
+  #observablehq-main .ps-sheet .ps-lead h3 { font-size: 56px; line-height: .95; }
+  .ps-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; color: var(--accent); }
+  .ps-stat strong { font: 700 100px/.9 Georgia, serif; letter-spacing: -.045em; white-space: nowrap; }
+  .ps-stat span { color: var(--ink); font-weight: 700; font-size: 26px; line-height: 1.12; }
+  .ps-stat small { display: block; color: var(--muted); font-weight: 450; font-size: 22px; margin-top: 4px; }
+  .ps-text { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+  .ps-push { margin-top: auto !important; }
+  .ps-caption { color: var(--muted); font-size: 18px; line-height: 1.25; }
+  .ps-matters { font-size: 21px; line-height: 1.28; padding-top: 10px !important; border-top: 2px solid var(--rule) !important; }
+  .ps-matters b { color: var(--accent); }
+  .ps-fig { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; }
+  .ps-fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ps-split { display: grid; gap: 26px; flex: 1 1 0; min-height: 0; }
+  .ps-split > .ps-fig { flex: none; }
 
-  .poster-figure { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; margin: 0; max-width: none; }
-  .poster-figure > svg, .poster-figure .viz-chart > svg { display: block; width: 100%; height: auto; max-width: none; }
-  .poster-figure svg { font: 14px system-ui, sans-serif; }
-  .poster figcaption {
-    color: var(--poster-muted); font: .79em/1.22 system-ui, sans-serif; margin-top: .18em;
-  }
-  .poster-legend { display: flex; flex-wrap: wrap; gap: .17em .6em; }
-  .poster-legend span { display: inline-flex; align-items: center; gap: .22em; }
-  .poster-legend svg { width: 1.5em; height: .6em; }
+  .ps-leaders { width: 100%; border-collapse: collapse; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .ps-leaders :is(th, td) { padding: 7px 2px; border-bottom: 1px solid var(--rule); text-align: left; color: var(--ink); vertical-align: baseline; background: none; }
+  .ps-leaders thead th { color: var(--muted); font-size: 17px; font-weight: 650; }
+  .ps-leaders :is(td, th):last-child { text-align: right; white-space: nowrap; }
+  .ps-leaders small { color: var(--muted); font-size: 17px; margin-left: 6px; }
 
-  .poster-context { background: var(--poster-panel); }
-  #observablehq-main .poster-context :is(ol, ul) { margin: 0; padding-inline-start: 1.2em; }
-  #observablehq-main .poster-context li { margin-block: .25em; line-height: 1.23; }
-  #observablehq-main .poster-planners li + li { margin-top: .58em; }
-  .poster-context li::marker { color: var(--poster-navy); font-weight: 700; }
-  .poster-detail-list { display: grid; gap: .45em; margin: 0; }
-  .poster-detail-list dt { font-weight: 750; }
-  .poster-detail-list dd { margin: .1em 0 0; font-size: .92em; line-height: 1.25; }
-  #observablehq-main .poster .poster-takeaway { color: var(--poster-navy); font: 700 1.53em/1.04 Georgia, serif; }
-  .poster-qr { display: flex; align-items: center; gap: .55em; font-size: .88em; }
-  .poster-qr span { display: grid; gap: .22em; color: var(--poster-ink); }
-  .poster-qr strong { font: 700 1.35em/1.06 Georgia, serif; }
-  .poster-qr img { width: min(42%, 6em); height: auto; flex-shrink: 0; }
-  .poster-footer {
-    display: grid; grid-template-columns: .9fr 1.28fr 1fr; gap: .95em;
-    padding-top: .55em; border-top: 1px solid var(--poster-rule); font-size: .83em;
-  }
-  .poster-footer strong { color: var(--poster-navy); }
-  .poster-actions button {
-    border: 1px solid var(--poster-rule); border-radius: .35em;
-    background: white; color: var(--poster-purple); padding: .4em .65em; font: 700 .8em system-ui, sans-serif; cursor: pointer;
-  }
-  .poster-actions button:disabled { opacity: .65; cursor: wait; }
-  .poster-print-status { font-size: .8em; color: var(--poster-red); }
+  .ps-example { --accent: var(--teal); }
+  .ps-chips { display: grid; gap: 12px; align-content: center; }
+  .ps-chip { padding: 10px 14px; border-radius: 10px; background: var(--paper); border-left: 6px solid var(--c); }
+  .ps-chip b { display: block; color: var(--c); font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
+  .ps-chip strong { display: block; font: 700 32px/1.1 Georgia, serif; white-space: nowrap; }
+  .ps-chip span { color: var(--muted); font-size: 18px; }
 
-  @media screen {
-    html:has(.poster) { --observablehq-max-width: 100%; }
-    body:has(.poster) :is(#observablehq-center, #observablehq-main, .observablehq--block) { margin: 0; }
-  }
-  @media print {
-    .poster { grid-template-rows: auto minmax(0, 1fr) auto; }
-    .poster-story, .poster-findings, .poster-grid, .poster-panel, .poster-figure { min-height: 0; }
-    .poster-findings { grid-template-rows: auto minmax(0, 1.2fr) minmax(0, 1fr); }
-    .poster-figure > svg, .poster-figure .viz-chart { flex: 1 1 0; min-height: 0; }
-    .poster-figure > svg, .poster-figure .viz-chart > svg { height: 100%; }
-  }
-  @media screen and (min-width: 1101px) {
-    .poster-sheet { font-size: clamp(12px, .95vw, 17px); }
-    .poster-primary .poster-figure > svg, .poster-primary .poster-figure .viz-chart > svg {
-      height: clamp(170px, 15vw, 280px);
-    }
-    .poster-grid-support .poster-table td:last-child { white-space: normal; }
-  }
-  @media screen and (max-width: 1100px) {
-    .poster-story { grid-template-columns: minmax(0, 1fr); }
-    .poster-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-    .poster-grid-support { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .poster-grid-support > .poster-panel:nth-child(odd) { border-inline-start: 0; }
-    .poster-grid-support > .poster-panel:nth-child(n+3) { border-top: 1px solid var(--poster-rule); }
-  }
-  @media screen and (max-width: 720px) {
-    .poster-header { display: grid; gap: .7em; }
-    .poster-byline { justify-items: start; }
-    .poster-authors { border: 0; padding: 0; }
-    .poster-rail, .poster-grid, .poster-footer { grid-template-columns: minmax(0, 1fr); }
-    .poster-grid-support > .poster-panel + .poster-panel { border: 0; border-top: 1px solid var(--poster-rule); }
-    .poster-qr img { width: 5em; }
-  }
+  .ps-footer { display: grid; grid-template-columns: 1fr 1.2fr 1.6fr; gap: 36px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 18px; line-height: 1.3; }
+  .ps-footer strong { color: var(--navy); }
+
   @page { size: 36in 24in; margin: 0; }
+  @media screen {
+    html:has(.ps-sheet) { --observablehq-max-width: 100%; }
+    body:has(.ps-sheet) :is(#observablehq-center, #observablehq-main, .observablehq--block) { margin: 0; padding: 0; }
+  }
   @media print {
-    .poster-actions, .poster .viz-tip { display: none !important; }
     html, body, #observablehq-center, #observablehq-main, #observablehq-main .observablehq--block {
-      margin: 0 !important; padding: 0 !important; max-width: none !important;
+      margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important;
     }
-    .poster-sheet { font-size: 20pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    .poster { width: 36in; height: 23.95in; padding: .46in; gap: .24in; }
-    #observablehq-main .poster h1 { font-size: 88pt; }
-    .poster-story, .poster-findings, .poster-rail { gap: .19in; }
-    .poster-grid-primary { gap: .19in; }
-    .poster-rail { font-size: 18pt; }
-    .poster-panel, .poster-context { padding: .17in; gap: .11in; }
-    .poster-footer { font-size: 15.5pt; gap: .21in; }
-    .poster-qr img { width: 1.62in; }
+    .ps-stage { height: auto !important; overflow: visible; background: none; }
+    /* A hair under 24 in, so rounding never pushes the sheet onto a second page. */
+    #observablehq-main .ps-sheet { transform: none !important; height: 2300px; break-inside: avoid; }
+    .ps-print { display: none !important; }
   }
 </style>
 
 ```js
 import * as d3 from "npm:d3";
-import {recoveryChart, recoverySeries, posterRoutesTrend, posterPaceScatter, stateRankChart, posterHubShare, seatChart} from "./components/poster-charts.js";
+import {feature} from "npm:topojson-client@3";
+import {recoveryChart, routesChart, statesBeforeAfter, hubShareChart, nashvilleMap, seatPeers, onTimeScatter, busiestDumbbell} from "./components/poster-charts.js";
 import {TIERS, groupYears} from "./components/q5-charts.js";
 
-const [recovery, routes, onTime, rankings, states, tiers, seats] = await Promise.all([
+const [recovery, routes, onTime, rankings, carriers, states, tiers, seats, bnaRoutes, hiloRoutes, atlas] = await Promise.all([
   FileAttachment("./data/q2_national_year_F.csv").csv({typed: true}),
   FileAttachment("./data/q4_national_year.csv").csv({typed: true}),
   FileAttachment("./data/q6_airport_change.csv").csv({typed: true}),
   FileAttachment("./data/q1_airports_year_all_classes.csv").csv({typed: true}),
+  FileAttachment("./data/q1_carriers_year.csv").csv({typed: true}),
   FileAttachment("./data/q3_state_year.csv").csv({typed: true}),
   FileAttachment("./data/q5_airport_year_tier.csv").csv({typed: true}),
-  FileAttachment("./data/q7_airport_year_exploratory.csv").csv({typed: true})
+  FileAttachment("./data/q7_airport_year_exploratory.csv").csv({typed: true}),
+  FileAttachment("./data/poster_bna_routes.csv").csv({typed: true}),
+  FileAttachment("./data/poster_ito_routes.csv").csv({typed: true}),
+  d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json")
 ]);
 const qrUrl = await FileAttachment("./poster-qr.png").url();
-const busy = onTime.filter(d => d.included === true || d.included === "True");
-const fixedHubs = groupYears(tiers, "fixed");
-const baseline = recovery.find(d => d.year === 2019);
-const latestTraffic = recovery.find(d => d.year === 2025);
-const firstRoutes = routes.find(d => d.year === 2015);
-const latestRoutes = routes.find(d => d.year === 2025);
-const hilo = seats.find(d => d.year === 2025 && d.airport === "ITO");
-const largeHubs = fixedHubs.find(d => d.year === 2025 && d.series === TIERS[0]);
-const georgia = states.find(d => d.year === 2025 && d.state === "GA");
-const int = d3.format(",d");
-const decimal = d3.format(".1f");
-const signedPercent = d3.format("+.1%");
-const medianChange = d3.median(busy, d => d.on_time_change_pp);
-const declineCount = busy.filter(d => d.on_time_change_pp < 0).length;
-const seatsPerDeparture = d => decimal(d.seats / d.departures_performed);
 
-const leaderRows = [
-  ["Passengers", "passengers", "segments"],
-  ["Freight", "freight_lb", "lb"],
-  ["Mail", "mail_lb", "lb"],
-  ["Estimated payload", "estimated_payload_carried_lb", "lb"]
-].map(([label, metric, unit]) => {
+const int = d3.format(",d");
+const one = d3.format(".1f");
+const millions = v => `${one(v / 1e6)}M`;
+const round = (v, step) => int(Math.round(v / step) * step);
+const cityOf = d => d.city.split(",")[0].split("/")[0];
+
+// Busier
+const y2019 = recovery.find(d => d.year === 2019);
+const y2025 = recovery.find(d => d.year === 2025);
+const seatsPerFlight = d => one(d.seats / d.departures_performed);
+const leaders = [
+  ["Passengers", "passengers", millions],
+  ["Freight", "freight_lb", v => `${d3.format(".3~s")(v).replace("G", "B")} lb`],
+  ["Mail", "mail_lb", v => `${d3.format(".3~s")(v).replace("G", "B")} lb`]
+].map(([label, metric, format]) => {
   const row = rankings.find(d => d.year === 2025 && d[`${metric}_rank`] === 1);
-  return html`<tr><th scope="row">${label}</th><td>${row.airport}</td><td>${d3.format(".3~s")(row[metric]).replace("G", "B")} ${unit}</td></tr>`;
+  return html`<tr><th scope="row">${label}</th><td>${cityOf(row)}<small>${row.airport}</small></td><td>${format(row[metric])}</td></tr>`;
 });
-const recoveryLegend = recoverySeries.map(({label, color, dash}) => html`<span>
-  ${svg`<svg viewBox="0 0 26 8" aria-hidden="true"><path d="M0 4H26" stroke=${color} stroke-width="2" stroke-dasharray=${dash ?? null}></path></svg>`}
-  ${label}
-</span>`);
+const carrierNames = {WN: "Southwest", DL: "Delta", AA: "American", UA: "United", FX: "FedEx", "5X": "UPS", AS: "Alaska"};
+const carrierLead = metric => {
+  const row = carriers.find(d => d.year === 2025 && d[`${metric}_rank`] === 1);
+  return carrierNames[row.carrier_code] ?? row.carrier_code;
+};
+const stateRows = states.filter(d => d.year === 2025 && Number.isFinite(d.departing_segments_per_resident));
+const rankOf = key => new Map(d3.sort(stateRows, d => -d[key]).map((d, i) => [d.state, i + 1]));
+const volumeRank = rankOf("passengers");
+const residentRank = rankOf("departing_segments_per_resident");
+const stateFall = code => residentRank.get(code) - volumeRank.get(code);
+const georgia = stateRows.find(d => d.state === "GA");
+
+// Wider
+const r2015 = routes.find(d => d.year === 2015);
+const r2025 = routes.find(d => d.year === 2025);
+const fixedHubs = groupYears(tiers, "fixed");
+const largeHubs = fixedHubs.find(d => d.year === 2025 && d.series === TIERS[0]);
+const bna = year => tiers.find(d => d.airport === "BNA" && d.year === year);
+const bnaTier = year => bna(year).tier.replace(" hub", "").toLowerCase();
+const bnaCount = statuses => bnaRoutes.filter(d => statuses.includes(d.status)).length;
+const bnaOnTime = onTime.find(d => d.airport === "BNA");
+const hilo = seats.find(d => d.year === 2025 && d.airport === "ITO");
+const hiloPeers = seats.filter(d => d.year === 2025 && d !== hilo && d.seats >= hilo.seats * 0.8 && d.seats <= hilo.seats * 1.25);
+const hiloTop = d3.greatest(hiloRoutes, d => d.passengers);
+const hiloTopName = cityOf(hiloTop);
+const hiloTopShare = hiloTop.passengers / d3.sum(hiloRoutes, d => d.passengers);
+
+// Later
+const busy = onTime.filter(d => d.included === true || d.included === "True");
+const declines = busy.filter(d => d.on_time_change_pp < 0).length;
+const medianChange = d3.median(busy, d => d.on_time_change_pp);
+const typical2018 = d3.median(busy, d => d.on_time_rate_pct_2018);
+const busiest = d3.sort(busy, d => -d.valid_arrivals_2025).slice(0, 10);
+const busiestDeclines = busiest.filter(d => d.on_time_change_pp < 0).length;
+const extraLate = d3.sum(busy, d => d.valid_arrivals_2025 * -d.on_time_change_pp / 100);
+const passengersPerFlight = y2025.passengers / y2025.departures_performed;
+const lower48 = {type: "FeatureCollection", features: feature(atlas, atlas.objects.states).features
+  .filter(f => +f.id <= 56 && !["02", "15"].includes(f.id))};
+
+// A figure that draws its chart to fill the space the layout leaves it, and redraws if that space changes.
+function fig(draw) {
+  const node = html`<figure class="ps-fig"></figure>`;
+  new ResizeObserver(() => {
+    const {clientWidth: width, clientHeight: height} = node;
+    if (width > 0 && height > 0) {
+      node.replaceChildren(draw({width, height}));
+      node.dataset.drawn = "true";
+    }
+  }).observe(node);
+  return node;
+}
+
+// Resolves once every chart has drawn, so printing never catches an empty figure.
+async function chartsDrawn(timeout = 5000) {
+  const start = performance.now();
+  while ([...sheet.querySelectorAll(".ps-fig")].some(f => !f.dataset.drawn)) {
+    if (performance.now() - start > timeout) throw new Error("charts did not draw");
+    await new Promise(requestAnimationFrame);
+  }
+}
 
 const printButton = html`<button type="button">Print poster</button>`;
-const printStatus = html`<span class="poster-print-status" role="status" hidden></span>`;
-const page = html`<div class="poster-sheet">
-  <article class="poster" aria-labelledby="poster-title">
-    <header class="poster-header">
-      <div class="poster-masthead">
-        <span class="poster-label">Team 8 Gacha · Information Visualization · New York University</span>
-        <h1 id="poster-title">Bigger, wider, later</h1>
-        <p class="poster-subtitle">U.S. domestic aviation, 2015–2025</p>
-        <p class="poster-deck">Passenger traffic recovered on fewer flights, the domestic network expanded, and punctuality declined across most busy airports.</p>
+const printStatus = html`<span class="ps-print-status" role="status" hidden></span>`;
+const sheet = html`<article class="ps-sheet" aria-labelledby="ps-title">
+  <header class="ps-header">
+    <svg class="ps-machine" viewBox="0 0 200 214" aria-hidden="true">
+      <ellipse cx="100" cy="208" rx="62" ry="5" fill="var(--rule)"/>
+      <rect x="58" y="122" width="84" height="16" rx="5" fill="#4f2aa3"/>
+      <circle cx="100" cy="72" r="62" fill="#f1ecfd" stroke="var(--ink)" stroke-width="3"/>
+      <g stroke="var(--ink)" stroke-width="2">
+        <g><circle cx="72" cy="96" r="13" fill="#fff"/><path d="M59 96a13 13 0 0 1 26 0z" fill="var(--blue)"/></g>
+        <g><circle cx="101" cy="104" r="13" fill="#fff"/><path d="M88 104a13 13 0 0 1 26 0z" fill="var(--teal)"/></g>
+        <g><circle cx="129" cy="95" r="13" fill="#fff"/><path d="M116 95a13 13 0 0 1 26 0z" fill="var(--red)"/></g>
+        <g><circle cx="85" cy="72" r="13" fill="#fff"/><path d="M72 72a13 13 0 0 1 26 0z" fill="var(--red)"/></g>
+        <g><circle cx="115" cy="70" r="13" fill="#fff"/><path d="M102 70a13 13 0 0 1 26 0z" fill="var(--blue)"/></g>
+        <g><circle cx="99" cy="44" r="13" fill="#fff"/><path d="M86 44a13 13 0 0 1 26 0z" fill="var(--teal)"/></g>
+        <g><circle cx="132" cy="48" r="11" fill="#fff"/><path d="M121 48a11 11 0 0 1 22 0z" fill="var(--blue)"/></g>
+        <g><circle cx="67" cy="48" r="11" fill="#fff"/><path d="M56 48a11 11 0 0 1 22 0z" fill="var(--teal)"/></g>
+      </g>
+      <path d="M62 34a50 50 0 0 1 30-22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <rect x="44" y="134" width="112" height="70" rx="16" fill="#6c3fd1" stroke="var(--ink)" stroke-width="3"/>
+      <rect x="58" y="168" width="34" height="24" rx="8" fill="#3d2080" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="124" cy="162" r="15" fill="#e8a100" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="111" y="158.5" width="26" height="7" rx="3.5" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+      <circle cx="68" cy="152" r="4" fill="#e8a100"/>
+      <rect x="76" y="149" width="20" height="6" rx="3" fill="#3d2080"/>
+    </svg>
+    <div class="ps-masthead">
+      <span class="ps-kicker">Team 8 Gacha · Information Visualization · New York University</span>
+      <h1 id="ps-title">Busier, wider, later</h1>
+    </div>
+    <div class="ps-titling">
+      <p class="ps-subtitle">U.S. domestic aviation, 2015–2025</p>
+      <p class="ps-deck">After 2020, air travel came back with more passengers and more nonstop routes, but flights at most busy airports now arrive late more often.</p>
+    </div>
+    <div class="ps-byline">
+      <div class="ps-print">${printStatus}${printButton}</div>
+      <div class="ps-authors" aria-label="Authors and contact information">
+        <div><strong>Ronak Pradhan</strong><span>rp4803@nyu.edu</span></div>
+        <div><strong>Joe Perinchery</strong><span>jp8276@nyu.edu</span></div>
       </div>
-      <div class="poster-byline">
-        <div class="poster-actions">${printStatus} ${printButton}</div>
-        <div class="poster-authors" aria-label="Authors and contact information">
-          <span><strong>Ronak Pradhan</strong> <a href="mailto:rp4803@nyu.edu">rp4803@nyu.edu</a></span>
-          <span><strong>Joe Perinchery</strong> <a href="mailto:jp8276@nyu.edu">jp8276@nyu.edu</a></span>
+    </div>
+  </header>
+
+  <div class="ps-body">
+    <aside class="ps-rail" aria-label="Research context">
+      <section class="ps-box">
+        <h2>Research problem</h2>
+        <p>The 2020 collapse disrupted U.S. domestic aviation. Planners need to know how much service came back, how widely it reached, and how reliably it ran.</p>
+      </section>
+      <section class="ps-box">
+        <h2>Research questions</h2>
+        <div class="ps-qgroup" style="--c: var(--blue)"><strong>Busier</strong>
+          <ul>
+            <li>How did traffic and capacity change from 2015 to 2025, and how did they recover against 2019?</li>
+            <li>Which airports and carriers lead in passengers, freight, mail and payload?</li>
+            <li>How does traffic compare with state population, and does Georgia stand out?</li>
+          </ul>
         </div>
-      </div>
-    </header>
-
-    <div class="poster-story">
-      <aside class="poster-rail" aria-label="Research context">
-        <section class="poster-context">
-          <h2>Research problem</h2>
-          <p>The 2020 collapse disrupted domestic aviation. Planners need to know how much service recovered, how widely it reached, and how reliably it ran.</p>
-        </section>
-        <section class="poster-context">
-          <h2>Research questions</h2>
-          <ol>
-            <li>Which airports and carriers lead in passengers, freight, mail, and estimated payload, and how do ranks differ?</li>
-            <li>How did scheduled traffic and capacity change in 2015–2025, and how did states and airports recover relative to 2019?</li>
-            <li>How does departing passenger traffic compare with state population, and does Georgia stand out?</li>
-            <li>How did nonstop routes change since 2015, and which airports gained or lost the most destinations?</li>
-            <li>Did small airports and major hubs follow different trends, and did traffic concentrate at the busiest airports?</li>
-            <li>Did punctuality keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?</li>
-            <li>Where do seats and nonstop destinations suggest a capacity–connectivity mismatch?</li>
-          </ol>
-        </section>
-        <section class="poster-context">
-          <h2>Data and methods</h2>
-          <dl class="poster-detail-list">
-            <div><dt>Traffic and routes</dt><dd>BTS T-100 scheduled Class F service, 2015–2025. Q1 includes all reported classes. Recovery is indexed to 2019.</dd></div>
-            <div><dt>Traffic per resident</dt><dd>Departing passenger segments divided by each state’s same-year Census population.</dd></div>
-            <div><dt>On-time performance</dt><dd>Compare 2018 with 2025 at busy airports where valid reporting-carrier arrivals reached 50% of T-100 departures in both years. On time means less than 15 minutes late.</dd></div>
-          </dl>
-        </section>
-      </aside>
-
-      <section class="poster-findings" aria-labelledby="poster-findings-title">
-        <h2 id="poster-findings-title">Findings</h2>
-        <div class="poster-grid poster-grid-primary">
-          <section class="poster-panel poster-primary poster-big">
-            <span class="poster-label">Q2 · Passenger recovery</span>
-            <h3><a href="./passenger-recovery">Bigger</a></h3>
-            <div class="poster-stat">
-              <strong>${signedPercent(latestTraffic.passengers / baseline.passengers - 1)}</strong>
-              <span>passenger segments<small>2025 vs. 2019</small></span>
-            </div>
-            <p>Performed departures fell <strong>${d3.format(".1%")(1 - latestTraffic.departures_performed / baseline.departures_performed)}</strong>.</p>
-            <figure class="poster-figure">${recoveryChart(recovery)}
-              <figcaption class="poster-legend">${recoveryLegend}</figcaption>
-            </figure>
-            <p class="poster-insight"><strong>More seats per flight.</strong> Seats per departure rose from ${seatsPerDeparture(baseline)} to ${seatsPerDeparture(latestTraffic)}, helping explain how traffic recovered on fewer flights.</p>
-          </section>
-          <section class="poster-panel poster-primary poster-wide">
-            <span class="poster-label">Q4 · Nonstop routes</span>
-            <h3><a href="./nonstop-routes">Wider</a></h3>
-            <div class="poster-stat">
-              <strong>${d3.format("+.0%")(latestRoutes.active_nonstop_routes / firstRoutes.active_nonstop_routes - 1)}</strong>
-              <span>active nonstop routes<small>2025 vs. 2015</small></span>
-            </div>
-            <p>From <strong>${int(firstRoutes.active_nonstop_routes)}</strong> in 2015 to <strong>${int(latestRoutes.active_nonstop_routes)}</strong> in 2025.</p>
-            <figure class="poster-figure">${posterRoutesTrend(routes)}
-              <figcaption>Active one-way routes had at least 52 performed departures that year.</figcaption>
-            </figure>
-            <p class="poster-insight"><strong>More places reached nonstop.</strong> The network grew beyond its 2015 reach. Nashville added 52 destinations.</p>
-          </section>
-          <section class="poster-panel poster-primary poster-late">
-            <span class="poster-label">Q6 · On-time performance</span>
-            <h3><a href="./on-time-performance">Later</a></h3>
-            <div class="poster-stat">
-              <strong>${declineCount} of ${busy.length}</strong>
-              <span>busy airports<small>2025 vs. 2018</small></span>
-            </div>
-            <p>On-time arrival rates fell at most airports studied.</p>
-            <figure class="poster-figure">${posterPaceScatter(busy)}
-              <figcaption>Median change · <strong>${decimal(medianChange)} percentage points</strong>. Shading marks a decline.</figcaption>
-            </figure>
-            <p class="poster-insight"><strong>Track reliability separately.</strong> Rates fell at airports that added departures and at airports that cut them. In the separate 2025 delay analysis, late incoming aircraft was the leading reported category at 59 of 72 busy airports.</p>
-          </section>
+        <div class="ps-qgroup" style="--c: var(--teal)"><strong>Wider</strong>
+          <ul>
+            <li>How did nonstop routes change, and which airports gained or lost destinations?</li>
+            <li>Did small airports and major hubs follow different trends?</li>
+            <li>Where do seats and destinations suggest a capacity–connectivity mismatch?</li>
+          </ul>
         </div>
-
-        <div class="poster-grid poster-grid-support">
-          <section class="poster-panel">
-            <span class="poster-label">Q1 · Rankings</span>
-            <h3><a href="./airport-carrier-rankings">Leaders specialize</a></h3>
-            <table class="poster-table" aria-label="2025 airport traffic leaders and totals">
-              <thead><tr><th scope="col">Traffic</th><th scope="col">Leader</th><th scope="col">Total</th></tr></thead>
-              <tbody>${leaderRows}</tbody>
-            </table>
-            <p class="poster-insight">Southwest led carriers in passengers and payload, FedEx in freight, and UPS in mail. Estimated payload adds 200 lb per passenger segment to freight and mail.</p>
-          </section>
-          <section class="poster-panel">
-            <span class="poster-label">Q3 · Traffic and population</span>
-            <h3><a href="./traffic-vs-population">Population changes rank</a></h3>
-            <p>California led by volume, Hawaii led per resident, and Georgia ranked fifth at <strong>${d3.format(".2f")(georgia.departing_segments_per_resident)}</strong>.</p>
-            <figure class="poster-figure">${stateRankChart(states)}
-              <figcaption>Departing passenger segments per resident, 2025.</figcaption>
-            </figure>
-            <p class="poster-insight">Visitors and connections contribute to airport activity. Resident flight frequency would require itinerary data.</p>
-          </section>
-          <section class="poster-panel">
-            <span class="poster-label">Q5 · Hubs and small airports</span>
-            <h3><a href="./hubs-vs-small-airports">Growth spread past old hubs</a></h3>
-            <p>Original large hubs lost <strong>${decimal(Math.abs(largeHubs.share_change_from_2015_pp))} percentage points</strong> of passenger share.</p>
-            <figure class="poster-figure">${posterHubShare(fixedHubs)}
-              <figcaption>Airport groups stay fixed at their 2015 membership.</figcaption>
-            </figure>
-            <p class="poster-insight">Following the same airports reveals a shift that annual regrouping can hide.</p>
-          </section>
-          <section class="poster-panel">
-            <span class="poster-label">Q7 · Capacity and connectivity</span>
-            <h3><a href="./capacity-vs-connectivity">Many seats, few destinations</a></h3>
-            <p>Hilo had <strong>${int(hilo.seats)} departing seats</strong> and <strong>${hilo.nonstop_destinations} active destinations</strong> in 2025.</p>
-            <figure class="poster-figure">${seatChart(seats)}
-              <figcaption>Airport totals, 2025. Both scales are logarithmic.</figcaption>
-            </figure>
-            <p class="poster-insight">Available seats measure capacity. Destination counts measure nonstop reach.</p>
-          </section>
+        <div class="ps-qgroup" style="--c: var(--red)"><strong>Later</strong>
+          <ul>
+            <li>Did punctuality keep pace with traffic, and which airports are most delay-prone?</li>
+          </ul>
         </div>
       </section>
+      <section class="ps-box ps-grow">
+        <h2>Data and methods</h2>
+        <dl class="ps-methods">
+          <div><dt>Traffic and routes</dt><dd>BTS T-100 Domestic Segment, scheduled passenger service, 2015–2025. Airport leaders include all service classes. Recovery is indexed to 2019.</dd></div>
+          <div><dt>Nonstop route</dt><dd>An origin–destination pair with at least 52 flights in the year.</dd></div>
+          <div><dt>Traffic per resident</dt><dd>Departing passenger segments divided by the state’s Census population for the same year.</dd></div>
+          <div><dt>On-time performance</dt><dd>BTS Reporting Carrier On-Time data, 2018 vs. 2025, at busy airports whose on-time reports cover at least half of their T-100 flights in both years. On time means less than 15 minutes late.</dd></div>
+        </dl>
+      </section>
+    </aside>
 
-      <aside class="poster-rail" aria-label="Conclusion and planning implications">
-        <section class="poster-context">
-          <h2>Conclusion</h2>
-          <p class="poster-takeaway">More capacity. Wider reach. Lower punctuality.</p>
-          <p>Domestic aviation recovered and expanded while punctuality fell at most qualifying busy airports. Evaluate service capacity, connectivity, and reliability together.</p>
+    <main class="ps-story" aria-label="Findings">
+      <div class="ps-act ps-busier">
+        <section class="ps-panel ps-lead">
+          <div class="ps-head"><span class="ps-label">Passenger recovery</span><h3><a href="./passenger-recovery">Busier</a></h3></div>
+          <div class="ps-stat"><strong>+${d3.format(".1%")(y2025.passengers / y2019.passengers - 1)}</strong>
+            <span>more passengers than 2019<small>on ${d3.format(".1%")(1 - y2025.departures_performed / y2019.departures_performed)} fewer flights in 2025</small></span></div>
+          <div class="ps-split" style="grid-template-columns: minmax(0, 1fr) 236px">
+            ${fig(size => recoveryChart(recovery, size))}
+            <div class="ps-text">
+              <p class="ps-matters ps-push"><b>Why it matters.</b> ${round((y2025.passengers - y2019.passengers) / 1e6, 1)} million more trips flew on ${round(y2019.departures_performed - y2025.departures_performed, 10000)} fewer flights, because planes got bigger: ${seatsPerFlight(y2025)} seats per flight, up from ${seatsPerFlight(y2019)}. Each late or canceled flight now strands more people.</p>
+            </div>
+          </div>
         </section>
-        <section class="poster-context poster-planners">
-          <h2>For planners</h2>
-          <ul>
-            <li><strong>Watch expanding airports.</strong> Review gate and terminal capacity where nonstop service grew.</li>
-            <li><strong>Review turnaround time.</strong> Where punctuality fell, check how much time schedules allow between flights.</li>
-            <li><strong>Check demand before adding routes.</strong> Where many seats serve few destinations, examine demand and frequency.</li>
-          </ul>
+        <section class="ps-panel">
+          <div class="ps-head"><p class="ps-bridge">Who carries that traffic depends on what you count.</p>
+            <span class="ps-label">Airport leaders, 2025</span><h3><a href="./airport-carrier-rankings">Leaders specialize</a></h3></div>
+          <table class="ps-leaders" aria-label="Leading airports in 2025 by passengers, freight and mail">
+            <thead><tr><th scope="col">Measure</th><th scope="col">Leader</th><th scope="col">Total</th></tr></thead>
+            <tbody>${leaders}</tbody>
+          </table>
+          <p>Carriers: ${carrierLead("passengers")} led passengers, ${carrierLead("freight_lb")} freight, ${carrierLead("mail_lb")} mail.</p>
+          <p class="ps-matters ps-push"><b>Why it matters.</b> Anchorage and Louisville are cargo hubs. One total hides what an airport is for.</p>
         </section>
-        <section class="poster-context">
-          <a class="poster-qr" href="./">
-            <img src=${qrUrl} alt="QR code for the dashboard homepage">
-            <span><strong>Explore it yourself</strong>Scan for the interactive dashboard with all charts, airport details, and regional views.</span>
-          </a>
+        <section class="ps-panel">
+          <div class="ps-head"><p class="ps-bridge">Divide by population, and the leaders change again.</p>
+            <span class="ps-label">Traffic and population, 2025</span><h3><a href="./traffic-vs-population">Totals mislead until population enters</a></h3></div>
+          <div class="ps-split" style="grid-template-columns: 320px minmax(0, 1fr)">
+            <div class="ps-text">
+              <p>Big states lead on totals. Per resident, California falls <strong>${stateFall("CA")}</strong> places, New York <strong>${stateFall("NY")}</strong> and Texas <strong>${stateFall("TX")}</strong>.</p>
+              <p>Georgia stays near the top: #${volumeRank.get("GA")}, then #${residentRank.get("GA")} at ${d3.format(".2f")(georgia.departing_segments_per_resident)} per resident.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> Flying matters most per person where visitors arrive (Hawaii) or roads are scarce (Alaska).</p>
+            </div>
+            ${fig(size => statesBeforeAfter(states, size))}
+          </div>
         </section>
-      </aside>
-    </div>
+      </div>
 
-    <footer class="poster-footer">
-      <p><strong>Sources</strong> · BTS T-100 Domestic Segment, BTS Reporting Carrier On-Time Performance, and U.S. Census state population estimates.</p>
-      <p><strong>AI disclosure</strong> · OpenAI Codex helped edit the copy, assemble the layout, and check figures against the dashboard data. The team developed the questions, analysis, and dashboard views.</p>
-      <p><strong>Workload</strong> · Joe collected data, built the EDA notebook, developed Q1–Q3 and initial Q7, and deployed the site. Ronak built the pipeline, developed Q4–Q6, aligned Q7’s route definition, and led the redesign and summary. Both developed the questions, reviewed the pages, and contributed to reports.</p>
-    </footer>
-  </article>
-</div>`;
+      <p class="ps-turn"><b>Busier → Wider</b> More people are flying. How many places can they reach?</p>
+
+      <div class="ps-act ps-wider">
+        <section class="ps-panel ps-lead">
+          <div class="ps-head"><span class="ps-label">Nonstop routes</span><h3><a href="./nonstop-routes">Wider</a></h3></div>
+          <div class="ps-stat"><strong>+${d3.format(".0%")(r2025.active_nonstop_routes / r2015.active_nonstop_routes - 1)}</strong>
+            <span>more nonstop routes<small>2025 vs. 2015</small></span></div>
+          <div class="ps-split" style="grid-template-columns: 200px minmax(0, 1fr)">
+            ${fig(size => routesChart(routes, size))}
+            <div class="ps-text">
+              <p><strong>${int(r2025.active_nonstop_routes - r2015.active_nonstop_routes)}</strong> routes added.</p>
+              <p class="ps-caption">A route counts once it has at least 52 flights in the year.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> Each new nonstop saves travelers a connection and its risk of a missed flight.</p>
+            </div>
+          </div>
+        </section>
+        <section class="ps-panel">
+          <div class="ps-head"><p class="ps-bridge">The new routes did not all start at the old giants.</p>
+            <span class="ps-label">Hubs and smaller airports</span><h3><a href="./hubs-vs-small-airports">Growth spread past the old hubs</a></h3></div>
+          <p>The 2015 large hubs lost <strong>${one(-largeHubs.share_change_from_2015_pp)} points</strong> of the national passenger share.</p>
+          ${fig(size => hubShareChart(fixedHubs, size))}
+          <p class="ps-caption">Share change since 2015, in points; groups keep their 2015 airports.</p>
+          <p class="ps-matters"><b>Why it matters.</b> Mid-size airports now carry growth they were not built for.</p>
+        </section>
+        <section class="ps-panel ps-example">
+          <div class="ps-head"><p class="ps-bridge">Nashville shows what that growth looks like.</p>
+            <span class="ps-label">Example: Nashville, 2015 → 2025</span><h3><a href="./nonstop-routes">From ${bnaCount(["kept", "dropped"])} to ${bnaCount(["kept", "new"])} nonstop destinations</a></h3></div>
+          <div class="ps-split" style="grid-template-columns: 250px minmax(0, 1fr)">
+            <div class="ps-chips">
+              <div class="ps-chip" style="--c: var(--blue)"><b>Busier</b><strong>${millions(bna(2015).passengers)} → ${millions(bna(2025).passengers)}</strong><span>passengers; ${bnaTier(2015)} hub → ${bnaTier(2025)} hub</span></div>
+              <div class="ps-chip" style="--c: var(--teal)"><b>Wider</b><strong>+${bnaCount(["new"])} new</strong><span>destinations, ${bnaCount(["dropped"])} dropped</span></div>
+              <div class="ps-chip" style="--c: var(--red)"><b>Later</b><strong>${one(bnaOnTime.on_time_rate_pct_2018)}% → ${one(bnaOnTime.on_time_rate_pct_2025)}%</strong><span>arrived on time, 2018 → 2025</span></div>
+            </div>
+            ${fig(size => nashvilleMap(bnaRoutes, lower48, size))}
+          </div>
+        </section>
+        <section class="ps-panel">
+          <div class="ps-head"><p class="ps-bridge">But seats alone do not make a network.</p>
+            <span class="ps-label">Capacity and connectivity</span><h3><a href="./capacity-vs-connectivity">Same seats, far fewer places</a></h3></div>
+          <p>Hilo, Hawaii offered <strong>${int(hilo.seats)}</strong> departing seats in 2025 but flew nonstop to only <strong>${hilo.nonstop_destinations}</strong> places. Airports with about as many seats flew to a median of <strong>${d3.median(hiloPeers, d => d.nonstop_destinations)}</strong>.</p>
+          ${fig(size => seatPeers(seats, size))}
+          <p class="ps-caption">Each dot is one of the ${hiloPeers.length} U.S. airports with about as many seats as Hilo (${d3.format(".2")(hilo.seats * 0.8 / 1e6)}–${d3.format(".2")(hilo.seats * 1.25 / 1e6)} million) in 2025.</p>
+          <p class="ps-matters"><b>Why it matters.</b> Seat counts overstate how connected an airport is: ${d3.format(".0%")(hiloTopShare)} of Hilo’s passengers flew to ${hiloTopName}, so one route is its link to everywhere else.</p>
+        </section>
+      </div>
+
+      <p class="ps-turn"><b>Wider → Later</b> More flights to more places. Did they arrive on time?</p>
+
+      <div class="ps-act ps-later">
+        <section class="ps-panel ps-lead">
+          <div class="ps-split" style="grid-template-columns: 420px minmax(0, 1fr)">
+            <div class="ps-text">
+              <div class="ps-head"><span class="ps-label">On-time performance</span><h3><a href="./on-time-performance">Later</a></h3></div>
+              <div class="ps-stat"><strong>${d3.format(".0%")(declines / busy.length)}</strong>
+                <span>of ${busy.length} busy airports arrive on time less often than in 2018</span></div>
+              <p>The typical airport dropped <strong>${d3.format(".1f")(-medianChange)} points</strong>, like going from ${Math.round(typical2018)}% to ${Math.round(typical2018) - Math.round(-medianChange)}% on time. Even airports with fewer flights got later.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> Late incoming aircraft was the top delay cause: one late plane delays the next.</p>
+            </div>
+            ${fig(size => onTimeScatter(busy, size))}
+          </div>
+        </section>
+        <section class="ps-panel">
+          <div class="ps-head"><p class="ps-bridge">Even the busiest airports slipped.</p>
+            <span class="ps-label">The cost of later</span><h3>About ${round(extraLate, 5000)} more late arrivals in 2025</h3></div>
+          <div class="ps-split" style="grid-template-columns: 360px minmax(0, 1fr)">
+            <div class="ps-text">
+              <p>That is how many more flights arrived late than if these ${busy.length} airports had kept their 2018 on-time rates: about ${round(extraLate / 365, 10)} a day. All ${busiestDeclines} of the ${busiest.length} busiest airports declined.</p>
+              <p class="ps-matters ps-push"><b>Why it matters.</b> At about ${Math.round(passengersPerFlight)} passengers per flight, that is roughly ${Math.round(extraLate * passengersPerFlight / 1e6)} million late arrivals for travelers in one year (estimate).</p>
+            </div>
+            ${fig(size => busiestDumbbell(busy, size))}
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="ps-rail" aria-label="Conclusion">
+      <section class="ps-box">
+        <h2>Conclusion</h2>
+        <p class="ps-takeaway">More capacity. Wider reach. Lower punctuality.</p>
+        <p>Air travel came back busier and reaches more places nonstop, but it runs late more often. <strong>Passenger totals alone hide both shifts</strong>, so capacity, reach and reliability have to be judged together.</p>
+        <div class="ps-who">
+          <div style="--c: var(--blue)"><b>Travelers</b>More nonstop choices, but a higher chance of arriving late, and each late flight carries more people.</div>
+          <div style="--c: var(--teal)"><b>Growing airports</b>Places like Nashville now carry hub-sized traffic on facilities that were not built as hubs.</div>
+          <div style="--c: var(--red)"><b>Airlines</b>Late incoming aircraft led delay causes, so the time left between flights decides whether one delay becomes many.</div>
+        </div>
+      </section>
+      <section class="ps-box ps-grow">
+        <h2>For planners</h2>
+        <ul class="ps-actions">
+          <li><strong>Plan beyond the big hubs.</strong> Expand gates and terminals at fast-growing mid-size airports.</li>
+          <li><strong>Protect turnaround time.</strong> Leave enough time between flights that one late plane does not delay the next.</li>
+          <li><strong>Measure reach, not just seats.</strong> Count the places an airport’s seats connect to.</li>
+          <li><strong>Report punctuality with growth.</strong> A route is only as useful as it is reliable.</li>
+        </ul>
+      </section>
+      <section class="ps-box">
+        <a class="ps-qr" href="./">
+          <img src=${qrUrl} alt="QR code for the interactive dashboard">
+          <span><strong>Explore it yourself</strong>Scan for the interactive dashboard with every chart, airport details and regional views.</span>
+        </a>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="ps-footer">
+    <p><strong>Sources</strong> · BTS T-100 Domestic Segment, BTS Reporting Carrier On-Time Performance, U.S. Census state population estimates, and OurAirports (map coordinates).</p>
+    <p><strong>AI disclosure</strong> · OpenAI Codex and Claude Code helped edit the copy, build the layout and charts, and check figures against the dashboard data. The team developed the questions, analysis and dashboard views.</p>
+    <p><strong>Workload</strong> · Joe collected the data, built the EDA notebook, developed the rankings, recovery and population analyses and the first capacity view, and deployed the site. Ronak built the pipeline, developed the routes, hubs and on-time analyses, aligned the capacity view’s route rule, and led the redesign and summary. Both developed the questions, reviewed the pages and wrote the reports.</p>
+  </footer>
+</article>`;
+
+// On screen, scale the sheet to the window's width.
+const stage = html`<div class="ps-stage">${sheet}</div>`;
+new ResizeObserver(() => {
+  const scale = stage.clientWidth / 3456;
+  sheet.style.transform = `scale(${scale})`;
+  stage.style.height = `${2304 * scale}px`;
+}).observe(stage);
 
 printButton.onclick = async () => {
   printButton.disabled = true;
   printStatus.hidden = true;
   try {
-    await Promise.all([document.fonts.ready, page.querySelector(".poster-qr img").decode()]);
+    await Promise.all([document.fonts.ready, sheet.querySelector(".ps-qr img").decode(), chartsDrawn()]);
     window.print();
   } catch {
-    printStatus.textContent = "The dashboard QR code did not load. Reload the poster before printing.";
+    printStatus.textContent = "The QR code or a chart did not load. Reload the poster before printing.";
     printStatus.hidden = false;
   } finally {
     printButton.disabled = false;
   }
 };
-display(page);
+display(stage);
 ```

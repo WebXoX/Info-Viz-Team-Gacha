@@ -1,0 +1,4 @@
+airport,city,state,departures_performed,passengers
+HNL,"Honolulu, HI",HI,6293.0,669081.0
+OGG,"Kahului, HI",HI,316.0,34230.0
+KOA,"Kona, HI",HI,2.0,186.0

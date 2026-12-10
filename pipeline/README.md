@@ -14,6 +14,7 @@ python pipeline/download_ontime.py ../raw_data/on_time  # once; 132 zips, about 
 python pipeline/prep_ontime.py     ../raw_data/on_time  # about 10 minutes; caches per-file results
 python pipeline/prep_q6.py                             # seconds
 python pipeline/refresh_notebook_tables.py             # seconds; re-runs the notebook's Q4-Q7 cells
+python pipeline/prep_poster.py                         # seconds; poster map and Hilo inputs (downloads OurAirports)
 ```
 
 The raw on-time zips stay outside the repository (they are too large for GitHub). `prep_ontime.py` reads them without unzipping.
@@ -44,6 +45,7 @@ The folder keeps only files a page reads, plus the three inputs needed to rebuil
 | `q4_routes.csv`, `shared_airport_year_F.csv` | the notebook (from the raw T-100 files) | input to `prep_q4_q5.py` and the notebook's Q4-Q7 cells |
 | `q6_ontime_dest_carrier_month.csv` | `prep_ontime.py` (from the raw On-Time files) | input to `prep_q6.py` and the notebook's Q6 cells |
 | `q1_*`, `q2_*`, `q3_*` | the notebook | Q1-Q3 (Joe's pages; not all of them are read yet) |
+| `poster_bna_routes.csv`, `poster_ito_routes.csv` | `prep_poster.py` (from `q4_routes.csv` and [OurAirports](https://ourairports.com/data/) coordinates) | the poster (Nashville map, Hilo's routes) |
 
 ## Changes since Milestone 2
 
