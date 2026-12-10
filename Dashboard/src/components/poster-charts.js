@@ -21,6 +21,7 @@ function frame(width, height, label) {
 }
 
 function styleAxis(g, {domain = true} = {}) {
+  g.attr("font-family", null); // d3.axis sets "sans-serif" (Arial in print); inherit the poster's font instead
   g.selectAll("text").attr("font-size", TICK).attr("fill", C.muted);
   g.selectAll("line").attr("stroke", C.axis);
   g.select(".domain").attr("stroke", C.axis).attr("display", domain ? null : "none");
@@ -435,12 +436,13 @@ export function onTimeScatter(rows, {width, height, labelled = ["DCA", "EWR", "S
 
 /** On-time arrival rate in 2018 and 2025 at the busiest airports, plus Nashville. */
 // Why later: reported delay minutes per arriving flight by cause, stacked as on the dashboard's on-time page.
-// Colors and names are the dashboard's (components/viz.css --viz-s1..s4, q6-charts.js CAUSES), so the two read alike.
+// Names are the dashboard's (q6-charts.js CAUSES). Colors are muted versions of its --viz-s1..s4 hues, separated by
+// lightness as well as hue (validated for color-vision deficiency); the dashboard is to adopt the same four later.
 export const DELAY_CAUSES = [
-  {key: "carrier_delay_min", label: "Airline (carrier)", airline: true, color: "#3b82f6", text: "#ffffff"},
-  {key: "late_aircraft_delay_min", label: "Late incoming aircraft", airline: true, color: "#ef4f7a", text: "#ffffff"},
-  {key: "nas_delay_min", label: "Air traffic system (NAS)", airline: false, color: "#e8a100", text: C.ink},
-  {key: "weather_delay_min", label: "Weather", airline: false, color: "#8b5cf6", text: "#ffffff"}
+  {key: "carrier_delay_min", label: "Airline (carrier)", airline: true, color: "#2f5a96", text: "#ffffff"},
+  {key: "late_aircraft_delay_min", label: "Late incoming aircraft", airline: true, color: "#c45a7b", text: "#ffffff"},
+  {key: "nas_delay_min", label: "Air traffic system (NAS)", airline: false, color: "#d4a03c", text: C.ink},
+  {key: "weather_delay_min", label: "Weather", airline: false, color: "#9d88d8", text: C.ink}
 ];
 
 const perFlight = (rows, year) => {
@@ -505,9 +507,9 @@ export function delayCauses(rows, {width, height, focus = "EWR", focusName = "Ne
       if (x1 - x0 < 1) return;
       g.append("rect").attr("x", x0).attr("y", y).attr("width", x1 - x0).attr("height", barH)
         .attr("rx", k === DELAY_CAUSES.length - 1 ? 4 : 0).attr("fill", c.color);
-      if (x1 - x0 > 44) {
+      if (x1 - x0 > 42) {
         g.append("text").attr("x", (x0 + x1) / 2).attr("y", y + barH / 2).attr("dy", ".35em").attr("text-anchor", "middle")
-          .attr("font-size", TICK).attr("font-weight", 700).attr("fill", c.text).attr("font-variant-numeric", "tabular-nums")
+          .attr("font-size", LABEL + 2).attr("font-weight", 800).attr("fill", c.text).attr("font-variant-numeric", "tabular-nums")
           .text(d3.format(".1f")(v));
       }
     });

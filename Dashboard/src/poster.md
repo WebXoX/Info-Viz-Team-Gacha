@@ -100,7 +100,7 @@ footer: null
   .ps-stat span { color: var(--ink); font-weight: 700; font-size: 26px; line-height: 1.12; }
   .ps-stat small { display: block; color: var(--muted); font-weight: 450; font-size: 22px; margin-top: 4px; }
   .ps-text { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
-  .ps-note { padding: 8px 12px !important; border-left: 5px solid #e8a100; background: var(--paper); border-radius: 4px; font-size: 21px; line-height: 1.3; }
+  .ps-note { padding: 8px 12px !important; border-left: 5px solid #d4a03c; background: var(--paper); border-radius: 4px; font-size: 21px; line-height: 1.3; }
   .ps-figcol { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
   .ps-push { margin-top: auto !important; }
   .ps-caption { color: var(--muted); font-size: 18px; line-height: 1.25; }
