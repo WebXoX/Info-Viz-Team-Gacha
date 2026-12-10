@@ -8,7 +8,6 @@ This repository holds our whole project: data processing, the interactive D3 das
 | What | Where |
 |---|---|
 | **Live dashboard** | <https://webxox.github.io/Info-Viz-Team-Gacha/> |
-| **Final poster (36 × 24 in.)** | [Team 8 Gacha poster](milestones/milestone-5/poster/Team8_Gacha_Poster.pdf) |
 | **Final summary (Milestone 5)** | [`milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf`](milestones/milestone-5/Team8_Gacha_Milestone5_Summary.pdf) |
 | **Dashboard code** | [`Dashboard/`](Dashboard/) (Observable Framework and D3) |
 | **Data processing** | [`Gacha_EDA_DATA_PREP.ipynb`](Gacha_EDA_DATA_PREP.ipynb) and [`pipeline/`](pipeline/) |
@@ -151,10 +150,9 @@ The main changes between milestones are described in each report. Milestone 3 fi
 | Milestone 4 website redesign (navigation, homepage, page template, palette, favicon, aircraft cursors) | **AI-aided.** We set the requirements and chose between options. Claude Code wrote most of the layout and styling code, and we reviewed it and asked for revisions |
 | Written text (dashboard summaries, milestone reports, this README) | **Our content, AI-aided editing.** AI helped draft and edit wording from our findings, and checked our submissions against the milestone requirements and earlier feedback. We checked every number against our data |
 
-**Poster disclosure:** OpenAI Codex drafted and edited the poster text, assembled and rendered the layout, and checked figures against the dashboard and data. The team developed the research questions, analysis, and dashboard visuals used in the poster.
-
 **Purpose:** we used AI as a coding assistant, editor and reviewer to build and polish the work faster. The analytical decisions, interpretations and conclusions are our own, and we are responsible for all of the submitted work.
 
 ## License
 
 [MIT](LICENSE).
+hee

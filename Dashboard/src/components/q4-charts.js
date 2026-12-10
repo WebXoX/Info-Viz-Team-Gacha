@@ -83,9 +83,8 @@ export function divergingBars(rows, {year, width}) {
 }
 
 /** National active nonstop routes per year, with the selected year marked. One series, so no legend. */
-export function routesTrend(national, {year, width}) {
+export function routesTrend(national, {year, width, height = 200}) {
   const frame = chartFrame();
-  const height = 200;
   const margin = {top: 22, right: 24, bottom: 28, left: 52};
   const x = d3.scaleLinear().domain(d3.extent(national, (d) => d.year)).range([margin.left, width - margin.right]);
   const y = d3.scaleLinear().domain([0, d3.max(national, (d) => d.active_nonstop_routes)]).nice()
