@@ -248,23 +248,28 @@ export function hubShareChart(rows, {width, height}) {
 }
 
 /** Nashville's active nonstop destinations: kept since 2015, new since 2015, and dropped. */
-export function nashvilleMap(routes, states, {width, height}) {
-  const svg = frame(width, height, "Map of Nashville's active nonstop destinations in 2015 and 2025");
+export function nashvilleMap(routes, states, {width, height, palette = {}, routeStatus = "all", showLegend = true, bindDestinations}) {
+  const {
+    ink = C.ink, surface = C.surface, land = C.land, boundary = surface,
+    kept = "#bcc6d2", gained = C.teal, lost = C.red
+  } = palette;
+  const svg = frame(width, height, "Map of Nashville's active nonstop destinations in 2015 and 2025")
+    .attr("fill", ink);
   const legendH = 40;
   // Lower 48 only: Nashville's one route outside it (San Juan) is named under the map instead.
-  const projection = d3.geoAlbers().fitExtent([[6, legendH + 6], [width - 6, height - 6]], states);
+  const projection = d3.geoAlbers().fitExtent([[6, showLegend ? legendH + 6 : 22], [width - 6, height - 6]], states);
   const offMap = new Set(["AK", "HI", "PR", "VI", "GU", "AS", "MP"]);
   const path = d3.geoPath(projection);
   svg.append("g").selectAll("path").data(states.features).join("path")
-    .attr("d", path).attr("fill", C.land).attr("stroke", C.surface).attr("stroke-width", 1.5);
+    .attr("d", path).attr("fill", land).attr("stroke", boundary).attr("stroke-width", 1.5);
 
   const origin = routes.find(d => d.status === "origin");
   const [ox, oy] = projection([origin.lon, origin.lat]);
   const placed = routes.filter(d => d.status !== "origin").map(d => ({...d, p: offMap.has(d.state) ? null : projection([d.lon, d.lat])}));
   const style = {
-    kept: {color: "#bcc6d2", width: 1.6, opacity: 1, label: "Kept"},
-    new: {color: C.teal, width: 3.2, opacity: 0.95, label: "New"},
-    dropped: {color: C.red, width: 2.5, opacity: 0.9, dash: "6 5", label: "Dropped"}
+    kept: {color: kept, width: 1.6, opacity: 1, label: "Kept"},
+    new: {color: gained, width: 3.2, opacity: 0.95, label: "New"},
+    dropped: {color: lost, width: 2.5, opacity: 0.9, dash: "6 5", label: "Dropped"}
   };
   const arc = ([x, y]) => {
     const mx = (ox + x) / 2;
@@ -272,7 +277,8 @@ export function nashvilleMap(routes, states, {width, height}) {
     const bend = 0.18;
     return `M${ox},${oy}Q${mx - (y - oy) * bend},${my + (x - ox) * bend} ${x},${y}`;
   };
-  const drawable = placed.filter(d => d.p);
+  const visible = placed.filter(d => routeStatus === "all" || d.status === routeStatus);
+  const drawable = visible.filter(d => d.p);
   for (const status of ["kept", "dropped", "new"]) {
     const s = style[status];
     const group = svg.append("g").attr("fill", "none");
@@ -296,40 +302,51 @@ export function nashvilleMap(routes, states, {width, height}) {
     const half = text.length * TICK * 0.28;
     svg.append("text").attr("x", Math.max(half + 4, Math.min(width - half - 4, d.p[0]))).attr("y", d.p[1] - 14)
       .attr("text-anchor", "middle").attr("font-size", TICK).attr("font-weight", 650)
-      .attr("stroke", C.surface).attr("stroke-width", 5).attr("paint-order", "stroke")
+      .attr("stroke", surface).attr("stroke-width", 5).attr("paint-order", "stroke")
       .text(text);
   }
   // Destinations outside the lower 48 (San Juan): a route that runs off the map's bottom-right edge, with an arrow.
-  const offMapRoutes = placed.filter(d => !d.p);
-  offMapRoutes.forEach((d, i) => {
+  const offMapRoutes = visible.filter(d => !d.p)
+    .map((d, i) => ({...d, p: [width - 24, height - 46 - i * 34]}));
+  for (const d of offMapRoutes) {
     const s = style[d.status];
-    const ex = width - 24;
-    const ey = height - 46 - i * 34;
-    svg.append("path").attr("d", arc([ex, ey])).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", s.width)
+    const [ex, ey] = d.p;
+    svg.append("path").attr("d", arc(d.p)).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", s.width)
       .attr("opacity", s.opacity).attr("stroke-dasharray", s.dash ?? null);
     const angle = Math.atan2(ey - oy, ex - ox) * 180 / Math.PI;
     svg.append("path").attr("d", "M0,-8L14,0L0,8Z").attr("fill", s.color)
       .attr("transform", `translate(${ex},${ey}) rotate(${angle})`);
     svg.append("text").attr("x", ex + 8).attr("y", ey - 16).attr("text-anchor", "end").attr("font-size", TICK).attr("font-weight", 650)
-      .attr("stroke", C.surface).attr("stroke-width", 5).attr("paint-order", "stroke")
+      .attr("stroke", surface).attr("stroke-width", 5).attr("paint-order", "stroke")
       .text(`${d.city.split(",")[0].split("/")[0]}, ${d.state}`);
-  });
-  svg.append("circle").attr("cx", ox).attr("cy", oy).attr("r", 13).attr("fill", C.ink)
-    .attr("stroke", C.surface).attr("stroke-width", 3.5);
+  }
+  svg.append("circle").attr("cx", ox).attr("cy", oy).attr("r", 13).attr("fill", ink)
+    .attr("stroke", surface).attr("stroke-width", 3.5);
   svg.append("text").attr("x", ox + 4).attr("y", oy + 42).attr("text-anchor", "middle")
     .attr("font-size", LABEL + 4).attr("font-weight", 800)
-    .attr("stroke", C.surface).attr("stroke-width", 6).attr("paint-order", "stroke").text("Nashville");
+    .attr("stroke", surface).attr("stroke-width", 6).attr("paint-order", "stroke").text("Nashville");
 
-  const counts = d3.rollup(placed, v => v.length, d => d.status);
-  let lx = 4;
-  for (const status of ["new", "kept", "dropped"]) {
-    const s = style[status];
-    const g = svg.append("g").attr("transform", `translate(${lx},${legendH / 2})`);
-    g.append("line").attr("x1", 0).attr("x2", 34).attr("stroke", s.color).attr("stroke-width", s.width + 1)
-      .attr("stroke-dasharray", s.dash ?? null);
-    const text = `${s.label} (${counts.get(status) ?? 0})`;
-    g.append("text").attr("x", 42).attr("dy", ".35em").attr("font-size", TICK).text(text);
-    lx += 42 + text.length * TICK * 0.55 + 34; // the chart is drawn before it is attached, so text is not measurable
+  if (showLegend) {
+    const counts = d3.rollup(placed, v => v.length, d => d.status);
+    let lx = 4;
+    for (const status of ["new", "kept", "dropped"]) {
+      const s = style[status];
+      const g = svg.append("g").attr("transform", `translate(${lx},${legendH / 2})`);
+      g.append("line").attr("x1", 0).attr("x2", 34).attr("stroke", s.color).attr("stroke-width", s.width + 1)
+        .attr("stroke-dasharray", s.dash ?? null);
+      const text = `${s.label} (${counts.get(status) ?? 0})`;
+      g.append("text").attr("x", 42).attr("dy", ".35em").attr("font-size", TICK).text(text);
+      lx += 42 + text.length * TICK * 0.55 + 34; // the chart is drawn before it is attached
+    }
+  }
+  if (bindDestinations) {
+    svg.attr("role", "group");
+    const targets = svg.append("g").selectAll("circle")
+      .data([...drawable, ...offMapRoutes]).join("circle")
+      .attr("class", "hit")
+      .attr("cx", d => d.p[0]).attr("cy", d => d.p[1])
+      .attr("r", 10).attr("fill", "transparent");
+    bindDestinations(targets);
   }
   return svg.node();
 }

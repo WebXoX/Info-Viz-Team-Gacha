@@ -14,6 +14,50 @@ toc: false
   }
   .q4-comparison-chart { grid-area: chart; min-width: 0; }
   .q4-comparison-range { grid-area: range; }
+  .q4-nashville { margin: 1rem 0; max-width: 44rem; }
+  .q4-nashville svg {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--viz-grid);
+    border-radius: 0.75rem;
+    background: var(--viz-surface);
+  }
+  .q4-nashville svg .hit { cursor: pointer; }
+  .q4-route-legend form { margin: 0 0 0.25rem; }
+  .q4-route-legend form > div { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .q4-route-legend form > div label {
+    position: relative;
+    margin: 0;
+    min-height: 1.75rem;
+    padding: 0 0.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+  .q4-route-legend input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+  }
+  .q4-route-key { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8125rem; white-space: nowrap; }
+  .q4-route-swatch { width: 0.625rem; border-top: 2px solid; }
+  .q4-route-swatch[data-status="dropped"] { border-top-style: dashed; }
+  .q4-route-legend form > div label:has(input:checked) {
+    background: var(--viz-grid);
+    border-color: var(--viz-axis);
+    font-weight: 650;
+  }
+  .q4-route-legend label:has(input:focus-visible) { outline: 2px solid var(--viz-s1); }
+  .q4-nashville svg .hit:is(:hover, :focus-visible) {
+    outline: none;
+    stroke: var(--viz-ink);
+    stroke-width: 1.5;
+  }
   @media (max-width: 760px) {
     .q4-comparison { grid-template: "range" "chart" / minmax(0, 1fr); }
   }
@@ -53,9 +97,11 @@ The bars compare each airport’s nonstop destinations in the first and last yea
 
 ```js
 import * as d3 from "npm:d3";
+import {feature} from "npm:topojson-client@3";
+import {nashvilleMap} from "./components/poster-charts.js";
 import {divergingBars, routesTrend} from "./components/q4-charts.js";
 import {yearRange} from "./components/q4-year-range.js";
-import {codeView, fmt, legend, tableView} from "./components/viz.js";
+import {bindTip, chartFrame, codeView, fmt, legend, tableView} from "./components/viz.js";
 
 const airports = await FileAttachment("./data/q4_airport_year.csv").csv({typed: true});
 const national = await FileAttachment("./data/q4_national_year.csv").csv({typed: true});
@@ -193,9 +239,92 @@ The network added 1,449 active one-way routes on net from 2015 to 2025, even as 
 
 A new nonstop gives travelers another option for reaching a destination and can save a connection. The annual threshold tells us which links qualified. Checking frequency and seat capacity helps show how useful those links are throughout the year. [Hubs vs. small airports](./hubs-vs-small-airports) shows whether passenger growth also spread beyond the original large hubs.
 
+### Nashville’s nonstop destinations, 2015–2025
+
+```js
+const [nashvilleRoutes, atlas] = await Promise.all([
+  FileAttachment("./data/poster_bna_routes.csv").csv({typed: true}),
+  FileAttachment("./data/us-atlas-states-10m.json").json()
+]);
+const lower48 = {
+  type: "FeatureCollection",
+  features: feature(atlas, atlas.objects.states).features
+    .filter((state) => +state.id <= 56 && !["02", "15"].includes(state.id))
+};
+const nashvilleCounts = d3.rollup(nashvilleRoutes, (rows) => rows.length, (d) => d.status);
+const gained = nashvilleCounts.get("new");
+const kept = nashvilleCounts.get("kept");
+const dropped = nashvilleCounts.get("dropped");
+const mapPalette = {
+  ink: "var(--viz-ink)",
+  surface: "var(--viz-surface)",
+  land: "var(--viz-grid)",
+  boundary: "var(--viz-axis)",
+  kept: "var(--viz-muted)",
+  gained: "var(--viz-gain)",
+  lost: "var(--viz-loss)"
+};
+const routeLabels = {all: "All", new: "New", kept: "Kept", dropped: "Dropped"};
+const routeColors = {new: mapPalette.gained, kept: mapPalette.kept, dropped: mapPalette.lost};
+const routeFilterInput = Inputs.radio(Object.keys(routeLabels), {
+  value: "all",
+  format: (status) => html`<span class="q4-route-key">
+    ${status === "all" ? null : html`<span class="q4-route-swatch" data-status=${status}
+      style=${{color: routeColors[status]}} aria-hidden="true"></span>`}
+    ${status === "all" ? routeLabels.all : `${routeLabels[status]} (${nashvilleCounts.get(status)})`}
+  </span>`
+});
+routeFilterInput.setAttribute("aria-label", "Show Nashville routes");
+const routeFilter = Generators.input(routeFilterInput);
+```
+
+The airport bars show net change. Nashville gained ${gained} destinations, kept ${kept}, and lost ${dropped}. The new routes extended Nashville’s nonstop reach to places such as San Juan, Puerto Rico.
+
+<p class="viz-note">Hover, tap, or focus a destination to see its route details.</p>
+
+```js
+const nashvilleFrame = chartFrame();
+const activeYears = {new: "2025 only", kept: "2015 and 2025", dropped: "2015 only"};
+const nashvilleMapNode = nashvilleMap(nashvilleRoutes, lower48, {
+  width: 620,
+  height: 340,
+  palette: mapPalette,
+  routeStatus: routeFilter,
+  showLegend: false,
+  bindDestinations(targets) {
+    const title = (d) => `${d.airport} · ${d.city}`;
+    const tooltip = (d) => [
+      title(d),
+      [
+        {key: "Active in", value: activeYears[d.status]},
+        ...(d.departures_performed_2025 == null ? [] : [
+          {key: "2025 departures", value: fmt.int(d.departures_performed_2025)}
+        ])
+      ]
+    ];
+    targets.attr("role", "img")
+      .attr("aria-label", (d) => {
+        const [name, rows] = tooltip(d);
+        return [name, ...rows.map(({key, value}) => `${key} ${value}`)].join(". ");
+      })
+      .on("click", (event, d) => nashvilleFrame.show(event, ...tooltip(d)));
+    bindTip(targets, nashvilleFrame, tooltip);
+  }
+});
+nashvilleFrame.root.append(nashvilleMapNode);
+```
+
+<figure class="q4-nashville">
+  <div class="q4-route-legend">${routeFilterInput}</div>
+  ${nashvilleFrame.root}
+  <figcaption class="viz-note">The map compares 2015 and 2025, the same years shown on the <a href="./poster">poster</a>. Nashville’s ${kept + gained} destinations in 2025 exclude the same-airport return counted in the bar chart.</figcaption>
+</figure>
+
 ## How the data was prepared
 
 `pipeline/prep_q4_q5.py` builds both tables from the notebook’s Class F route table (`q4_routes.csv`). It keeps routes with at least 52 departures and counts distinct destinations per origin airport and year. The dashboard compares those counts using airport IDs and the selected years. The Milestone 2 version counted routes with a single departure (see `pipeline/README.md`).
+
+The Nashville map uses the same BTS route data, with airport coordinates from [OurAirports](https://ourairports.com/data/) and boundaries from [U.S. Atlas](https://github.com/topojson/us-atlas). The map data are prepared by `pipeline/prep_poster.py`.
 
 ```js
 display(codeView("Show the D3 code for this page (components/q4-charts.js)", chartSource));
