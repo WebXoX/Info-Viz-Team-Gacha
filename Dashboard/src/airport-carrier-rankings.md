@@ -520,8 +520,8 @@ Anchorage also shows why the choice of years matters. It took the freight lead i
 <ul>
 <li>Only the two existing datasets are used. Individual service-class comparisons and airport-carrier relationships are outside this page's scope.</li>
 <li>Airport IDs and carrier IDs distinguish entities even when codes are reused; the search operates on the selected year's records. Missing years remain unavailable rather than being filled with zero.</li>
-<li>Missing and negative measurements are omitted from the volume chart. Reported zeros appear at the base of their axes. The exact preprocessing tie rule should be checked before submission.</li>
-<li>2025 reporting completeness should be verified against the source. Unusually large mail values, including SDF's reported 2025 value, are retained as supplied and do not establish the causes of changes.</li>
+<li>Missing and negative measurements are omitted from the volume chart. Reported zeros appear at the base of their axes.</li>
+<li>Unusually large mail values, including SDF's reported 2025 value, are retained as supplied and do not establish the causes of changes.</li>
 <li>Estimated payload is a simplified weight estimate, not a direct measure of available capacity. Passenger segments are not unique travelers.</li>
 </ul>
 </details>
