@@ -666,7 +666,9 @@ Montana had the largest percentage increase among jurisdictions with data in bot
 
 Population alone can give an incomplete picture of airport activity. Hawaii and Alaska handled about 11.7 and 7.0 departing passenger segments per resident in 2025. Comparing those ratios with Georgia’s 4.14 shows how much airport activity can vary for a given population. Use total segments to compare the amount of traffic and the ratio to find places with high airport activity for their size.
 
-Visitor traffic, connections, and reliance on air service are possible explanations worth investigating. Each departing passenger adds a segment, including visitors and connecting travelers. Estimating how often residents fly or how much traffic connects at a hub would require passenger residency and complete itineraries. [Nonstop routes](./nonstop-routes) shows which destinations airports serve.
+Visitor traffic, connections, and reliance on air service are possible explanations worth investigating. Each departing passenger adds a segment, including visitors and connecting travelers. Estimating how often residents fly or how much traffic connects at a hub would require passenger residency and complete itineraries.
+
+Traffic totals tell us how much activity airports handle. To understand what that service offers travelers, we also need to ask where they can fly nonstop and how those options have changed. [Nonstop routes](./nonstop-routes) answers that next.
 
 <details class="q3-details">
 <summary>Methodology and references</summary>
