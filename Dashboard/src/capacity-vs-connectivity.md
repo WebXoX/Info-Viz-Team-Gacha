@@ -6,8 +6,8 @@ toc: false
 # Capacity vs. connectivity
 
 <div class="rq" data-tier="ssr">
-<span class="rq-ball" aria-hidden="true">7</span>
-<span class="rq-label">Research question 7 of 7 <span class="rarity">SSR</span> Reliability</span>
+<span class="rq-ball" aria-hidden="true">6</span>
+<span class="rq-label">Research question 6 of 7 <span class="rarity">SSR</span> Reliability</span>
 
 Where do capacity and connectivity indicators suggest a potential mismatch between an airport's seats and its nonstop destinations?
 
@@ -68,7 +68,7 @@ const f = {
 const required = ["year", "airport", "seats", "destinations"];
 const missing = required.filter(k => !f[k]);
 if (missing.length) {
-  throw new Error(`Q7 CSV missing required columns: ${missing.join(", ")}. Available columns: ${fields.join(", ")}`);
+  throw new Error(`Capacity CSV missing required columns: ${missing.join(", ")}. Available columns: ${fields.join(", ")}`);
 }
 
 const number = value => value == null || value === "" ? NaN : Number(value);
@@ -126,11 +126,11 @@ const chooseAirport = code => { selectedAirport.value = code; };
 ```js
 if (!states.length) {
   display(document.createTextNode(
-    "No states could be matched. Check airport_id/airport, year, and state columns in the Q2 and Q7 CSV files."
+    "No states could be matched. Check airport_id/airport, year, and state columns in the recovery and capacity CSV files."
   ));
 } else if (missingStateCount) {
   display(document.createTextNode(
-    `${missingStateCount} Q7 airport-year rows have no matching state in Q2 and will only appear under All states.`
+    `${missingStateCount} capacity rows have no matching state in the recovery data and will only appear under All states.`
   ));
 }
 ```
@@ -347,7 +347,7 @@ if(validHistory.length){
   Object.assign(wrapHistory.style,{position:"relative",maxWidth:"1000px"});
   const chart=d3.create("svg").attr("viewBox",`0 0 ${w} ${h}`)
     .style("max-width","100%").style("height","auto");
-  // Before 2018 a different set of airlines reported on-time data (the threshold changed in 2018; see Q6),
+  // Before 2018 a different set of airlines reported on-time data (see On-time performance for the threshold change),
   // so those years are shaded and should not be compared directly with 2018 onward.
   if(years[0] < 2018){
     const x0=hx(years[0]), x1=(hx(2017)+hx(2018))/2;
@@ -424,6 +424,6 @@ An airport with few routes may be well served by a frequent connection to a larg
 - **Delays:** the on-time data from the on-time performance page, grouped by the airport where flights arrived. A year needs data in all 12 months; years without it are gaps, not zero. The findings compare 2019 with 2025, both after the 2018 reporting change.
 - **Years:** the capacity chart covers 2015-2025, because seats and routes come from T-100, which the 2018 change does not affect. The delay chart also shows 2015-2017 for context, shaded.
 - **The line:** a straight-line fit of log(seats) on log(destinations) over every airport with seats and at least one active destination in the selected year. An airport is marked when it is more than 1.5 standard deviations above or below the line.
-- The table is `src/data/q7_airport_year_exploratory.csv`, made by the Q7 cell of the processing notebook (`pipeline/refresh_notebook_tables.py` re-runs that cell). State names come from `src/data/q2_airport_year_F.csv`. All chart code is in this page's JavaScript blocks.
+- The capacity and connectivity cell in the processing notebook produces `src/data/q7_airport_year_exploratory.csv`. The script `pipeline/refresh_notebook_tables.py` re-runs that cell. State names come from `src/data/q2_airport_year_F.csv`. All chart code is in this page's JavaScript blocks.
 
 <p class="page-credit">Views built by Joe Perinchery, with the route definition aligned to Nonstop routes by Ronak Pradhan.</p>

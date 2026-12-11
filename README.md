@@ -27,8 +27,8 @@ U.S. domestic air travel collapsed in 2020 and has since recovered, but national
 | 3 | How does domestic passenger activity compare with state population, and does Georgia stand out? | [Traffic vs. state population](https://webxox.github.io/Info-Viz-Team-Gacha/traffic-vs-population) |
 | 4 | How have nonstop routes changed since 2015, and which airports gained or lost the most destinations? | [Nonstop routes](https://webxox.github.io/Info-Viz-Team-Gacha/nonstop-routes) |
 | 5 | Do small airports follow different trends than major hubs, and has traffic concentrated at the busiest airports? | [Hubs vs. small airports](https://webxox.github.io/Info-Viz-Team-Gacha/hubs-vs-small-airports) |
-| 6 | Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why? | [On-time performance](https://webxox.github.io/Info-Viz-Team-Gacha/on-time-performance) |
-| 7 | Where do seat capacity and the number of nonstop destinations suggest a potential mismatch? | [Capacity vs. connectivity](https://webxox.github.io/Info-Viz-Team-Gacha/capacity-vs-connectivity) |
+| 6 | Where do seat capacity and the number of nonstop destinations suggest a potential mismatch? | [Capacity vs. connectivity](https://webxox.github.io/Info-Viz-Team-Gacha/capacity-vs-connectivity) |
+| 7 | Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why? | [On-time performance](https://webxox.github.io/Info-Viz-Team-Gacha/on-time-performance) |
 
 Each page states its question, shows the interactive charts, and gives a summary, definitions, key findings and how its data was prepared.
 
@@ -99,8 +99,8 @@ cp output/processed/q1_*.csv output/processed/q2_*.csv output/processed/q3_*.csv
 python pipeline/prep_q4_q5.py                          # seconds; Q4 and Q5 tables
 python pipeline/download_ontime.py ../raw_data/on_time  # once; 132 zips, about 3.5 GB, 1-2 hours
 python pipeline/prep_ontime.py     ../raw_data/on_time  # about 10 minutes; On-Time aggregated by destination airport, airline and month
-python pipeline/prep_q6.py                             # seconds; Q6 tables
-python pipeline/refresh_notebook_tables.py             # seconds; Q7 table, and checks the notebook and pipeline agree
+python pipeline/prep_q6.py                             # seconds; on-time performance tables
+python pipeline/refresh_notebook_tables.py             # seconds; capacity and connectivity table and consistency checks
 ```
 
 The On-Time zips are stored outside the repository (`../raw_data/on_time`) and read without unzipping. Step 4 also works on its own, without steps 1-3: it starts from `q4_routes.csv` and `shared_airport_year_F.csv`, which are already in `Dashboard/src/data/`.
@@ -125,12 +125,12 @@ The main changes between milestones are described in each report. Milestone 3 fi
 
 - **Joe Perinchery:**
   - data collection, and the processing and EDA notebook (`Gacha_EDA_DATA_PREP.ipynb`);
-  - sketches and visualizations for Q1, Q2 and Q3, and the first version of Q7;
+  - sketches and visualizations for Q1, Q2 and Q3, and the first capacity and connectivity view;
   - GitHub Pages deployment;
   - Milestone 4: compacted the Q1-Q3 pages to reduce scrolling and fixed their interactions.
 - **Ronak Pradhan:**
-  - sketches and visualizations for Q4, Q5 and Q6, and the data pipeline in `pipeline/`;
-  - after the Milestone 2 feedback, aligned the notebook's Q4-Q7 definitions with the report, and moved Q7 to the shared active-route definition;
+  - sketches and visualizations for nonstop routes, hubs, and on-time performance, and the data pipeline in `pipeline/`;
+  - after the Milestone 2 feedback, aligned the notebook's network and reliability definitions with the report and updated the capacity and connectivity view to use the shared active-route definition;
   - Milestone 4: the website redesign (navigation, homepage, page template, palette, URLs, favicon and cursors), and the summary write-up.
 - **Both:** the proposal, problem space and domain questions; reviewing each other's pages; the milestone reports.
 

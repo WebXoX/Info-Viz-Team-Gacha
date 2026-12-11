@@ -6,8 +6,8 @@ toc: false
 # On-time performance
 
 <div class="rq" data-tier="ssr">
-<span class="rq-ball" aria-hidden="true">6</span>
-<span class="rq-label">Research question 6 of 7 <span class="rarity">SSR</span> Reliability</span>
+<span class="rq-ball" aria-hidden="true">7</span>
+<span class="rq-label">Research question 7 of 7 <span class="rarity">SSR</span> Reliability</span>
 
 Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?
 
@@ -152,7 +152,7 @@ Airline-reported carrier delays and late incoming aircraft accounted for about 7
 ## How the data was prepared
 
 1. `pipeline/download_ontime.py` downloads the 132 monthly BTS On-Time files (2015-2025).
-2. `pipeline/prep_ontime.py` reads them and aggregates to destination airport x airline x month: flights, cancellations, valid arrivals, on-time arrivals and summed minutes for each delay cause. Rates are always computed later as ratios of these sums, so they are weighted by flights. The notebook's Q6 cells use the same definitions; the Milestone 2 version grouped arrivals by the origin airport.
+2. `pipeline/prep_ontime.py` reads them and aggregates flights, cancellations, valid arrivals, on-time arrivals, and delay minutes by cause for each destination airport, airline, and month. Rates use ratios of these sums, so they are weighted by flights. The notebook's on-time performance cells use the same definitions. The Milestone 2 version grouped arrivals by the origin airport.
 3. `pipeline/prep_q6.py` joins T-100 departures and the airport groups, applies the 50% coverage rule, and writes the three tables used on this page.
 
 ```js

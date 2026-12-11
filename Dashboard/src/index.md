@@ -94,8 +94,8 @@ We combined BTS flight-segment data, BTS on-time records, and U.S. Census popula
   <section class="rq-group" data-tier="ssr">
     <h3><span class="rarity">SSR</span> Reliability <small>how service performed</small></h3>
     <ol class="rq-list">
-      <li><a href="./on-time-performance"><span class="capsule-ball" aria-hidden="true">6</span><span class="rq-topic">On-time performance</span><span class="rq-text">Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?</span></a></li>
-      <li><a href="./capacity-vs-connectivity"><span class="capsule-ball" aria-hidden="true">7</span><span class="rq-topic">Capacity vs. connectivity</span><span class="rq-text">Where do seat capacity and the number of nonstop destinations suggest a potential mismatch?</span></a></li>
+      <li><a href="./capacity-vs-connectivity"><span class="capsule-ball" aria-hidden="true">6</span><span class="rq-topic">Capacity vs. connectivity</span><span class="rq-text">Where do seat capacity and the number of nonstop destinations suggest a potential mismatch?</span></a></li>
+      <li><a href="./on-time-performance"><span class="capsule-ball" aria-hidden="true">7</span><span class="rq-topic">On-time performance</span><span class="rq-text">Did on-time performance keep pace with traffic, and which airports and carriers are most delay-prone, when, and why?</span></a></li>
     </ol>
   </section>
 </div>
@@ -110,8 +110,8 @@ We combined BTS flight-segment data, BTS on-time records, and U.S. Census popula
 
 ### Workload distribution
 
-- **Joe Perinchery** collected the data, built the preprocessing and exploratory analysis notebook, designed and built Questions 1–3 and the first version of Question 7, and handled GitHub Pages deployment.
-- **Ronak Pradhan** built the data pipeline and designed and built Questions 4–6. He aligned Question 7 and the notebook with the shared route definition, led the Milestone 4 site redesign, and wrote the project summary.
+- **Joe Perinchery** collected the data, built the preprocessing and exploratory analysis notebook, designed and built Questions 1–3 and the first capacity and connectivity view, and handled GitHub Pages deployment.
+- **Ronak Pradhan** built the data pipeline and designed and built the nonstop routes, hubs, and on-time performance views. He aligned the capacity and connectivity view and the notebook with the shared route definition, led the Milestone 4 site redesign, and wrote the project summary.
 - **Both teammates** developed the proposal and research questions, reviewed each other’s pages, and contributed to the milestone reports.
 
 ### AI disclosure

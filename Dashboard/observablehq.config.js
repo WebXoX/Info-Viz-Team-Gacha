@@ -4,29 +4,28 @@
 // (R, SR, SSR) whose color marks it in the menu, on the home page and in each page's research-question box.
 const groups = [
   {tier: "r", rarity: "R", name: "Traffic", pages: [
-    {name: "Airport and carrier rankings", path: "/airport-carrier-rankings"},
-    {name: "Passenger traffic recovery", path: "/passenger-recovery"},
-    {name: "Traffic vs. state population", path: "/traffic-vs-population"}
+    {question: 1, name: "Airport and carrier rankings", path: "/airport-carrier-rankings"},
+    {question: 2, name: "Passenger traffic recovery", path: "/passenger-recovery"},
+    {question: 3, name: "Traffic vs. state population", path: "/traffic-vs-population"}
   ]},
   {tier: "sr", rarity: "SR", name: "Network", pages: [
-    {name: "Nonstop routes", path: "/nonstop-routes"},
-    {name: "Hubs vs. small airports", path: "/hubs-vs-small-airports"}
+    {question: 4, name: "Nonstop routes", path: "/nonstop-routes"},
+    {question: 5, name: "Hubs vs. small airports", path: "/hubs-vs-small-airports"}
   ]},
   {tier: "ssr", rarity: "SSR", name: "Reliability", pages: [
-    {name: "On-time performance", path: "/on-time-performance"},
-    {name: "Capacity vs. connectivity", path: "/capacity-vs-connectivity"}
+    {question: 6, name: "Capacity vs. connectivity", path: "/capacity-vs-connectivity"},
+    {question: 7, name: "On-time performance", path: "/on-time-performance"}
   ]}
 ];
 const conclusion = {name: "Conclusion", path: "/conclusion"};
 const poster = {name: "Poster", path: "/poster", pager: false};
 const pages = [...groups.flatMap((g) => g.pages), conclusion, poster];
 
-let n = 0;
 const drawerGroups = groups.map((g) => `
     <section class="drawer-group" data-tier="${g.tier}">
       <h2 class="drawer-group-name"><span class="rarity">${g.rarity}</span>${g.name}</h2>
       <ol>${g.pages.map((p) => `
-        <li><a class="capsule" href=".${p.path}"><span class="capsule-ball" aria-hidden="true">${++n}</span><span class="capsule-name">${p.name}</span></a></li>`).join("")}
+        <li><a class="capsule" href=".${p.path}"><span class="capsule-ball" aria-hidden="true">${p.question}</span><span class="capsule-name">${p.name}</span></a></li>`).join("")}
       </ol>
     </section>`).join("");
 
