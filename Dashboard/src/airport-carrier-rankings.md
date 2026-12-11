@@ -495,9 +495,15 @@ The 2019 and 2025 comparisons show how traffic volumes can change even when the 
 }
 ```
 
-National rank and volume answer different planning questions. Atlanta stayed first for departing passengers even as its traffic fell from 47.6 million segments in 2019 to 44.3 million in 2025, a 7% decline. FedEx also stayed first in domestic freight while its reported volume fell from 11.54 billion to 7.94 billion pounds, a 31% decline. Rank helps identify the largest operations in each category. Volume shows how much traffic those operations actually handled.
+Atlanta’s departing passenger segments fell from 47.6 million in 2019 to 44.3 million in 2025. FedEx stayed first in domestic freight while its reported volume fell from 11.54 billion to 7.94 billion pounds, a 31% decline.
 
-The freight lead changed as volumes moved in opposite directions. Anchorage rose from third to first as its freight volume grew from 1.75 billion to 3.06 billion pounds. Memphis fell from first to second as its volume dropped from 4.35 billion to 2.83 billion pounds. Changes in carrier schedules or cargo routing could help explain the shift. Testing those explanations would require looking at which carriers and routes contributed to the change.
+The freight lead changed as volumes moved in opposite directions between 2019 and 2025. Anchorage rose from third to first as its freight volume grew from 1.75 billion to 3.06 billion pounds. Memphis fell from first to second as its volume dropped from 4.35 billion to 2.83 billion pounds.
+
+### Why it matters
+
+Airports can play very different roles in the same network. Atlanta leads in passengers, while Anchorage leads in freight and Louisville leads in reported mail. A passenger ranking can miss airports that are important to the cargo network. Within each category, rank shows who leads and volume shows the scale of their operation. Reading both shows that Atlanta stayed first while handling about 3.4 million fewer departing passenger segments.
+
+Anchorage also shows why the choice of years matters. It took the freight lead in 2025 even as its volume dipped from 2024, because Memphis’s volume fell much more that year. To understand how the freight shift happened, we would need to compare the carriers and routes serving both airports. Atlanta’s decline raises a separate question for [passenger recovery](./passenger-recovery). How did scheduled passenger traffic change nationwide?
 
 ## How the data was prepared
 

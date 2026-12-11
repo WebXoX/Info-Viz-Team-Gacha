@@ -131,9 +131,12 @@ display(tableView(`List: the ${moved.length} airports in a different group in ${
 - **Following the same airports shows real change.** With groups fixed at 2015, the 2015 large hubs fell to 64.8% of passengers (-3.7 points). The 2015 small airports gained the most (+2.5 points).
 - **The two views differ because growing airports moved up a group.** Nashville, Austin, Honolulu and Washington Dulles became large hubs. Nine small airports, including Charleston and Sarasota, became medium hubs.
 - **Traffic did not concentrate at the very top.** The ten busiest airports' share fell from 36.0% to 34.7%.
-- **So yes, smaller airports grew faster than the big hubs,** but the growth is spread over many airports, and you only see it when you track a fixed set of airports.
 
-Passenger segments count connecting travelers at each airport they depart from, so hub airports are larger here than their local markets.
+### Why it matters
+
+The airports that were large hubs in 2015 carried about 65 million more departing passenger segments in 2025, even as their national share fell by 3.7 percentage points. Airports outside that group grew faster overall. When the chart reassigns groups every year, growing airports like Nashville and Austin move into the large-hub group and help keep its share steady. Following the same airports shows how the share of passenger traffic shifted.
+
+For planners, this points to the value of tracking individual airports as they grow and reviewing whether gates and terminals can handle the added traffic. Passenger segments include connecting travelers, so assessing local demand would also require itinerary data. [Capacity vs. connectivity](./capacity-vs-connectivity) shows how an airport’s seat capacity relates to the number of places it serves nonstop.
 
 ## How the data was prepared
 

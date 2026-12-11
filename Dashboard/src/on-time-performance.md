@@ -137,13 +137,17 @@ display(tableView(`Table: ${by === "Airports" ? `all ${airportDelays.length} bus
 ## Key findings
 
 - **On-time performance did not keep pace.** The on-time rate fell at 68 of the 71 busy airports (median -3.2 points).
-- **Traffic growth does not explain it.** It fell at airports that grew, like Denver, and at airports that flew fewer flights, like Detroit. The only three that improved, Newark, San Francisco and Houston Hobby, all flew fewer flights.
+- **Punctuality fell at airports with rising and falling departure counts.** It fell at airports that grew, like Denver, and at airports that flew fewer flights, like Detroit. The three that improved, Newark, San Francisco and Houston Hobby, all flew fewer flights.
 - **Most delay-prone in 2025:** Newark (24.7 delay minutes per flight), then Washington National, Dallas/Fort Worth, Philadelphia and Chicago O'Hare. New York and Washington area airports fill much of the top ten.
-- **Why:** at 59 of the 72 busy airports, the biggest cause is a late incoming aircraft, a delay carried over from an earlier flight. At Newark it is the air traffic system.
+- **Leading reported delay category in 2025:** late incoming aircraft at 59 of 72 busy airports. At Newark, the air traffic system ranked first.
 - **When:** July is the worst month at most airports (51 of 72), December at 12 more.
 - **Airlines:** PSA Airlines (flying as American Eagle) and Frontier had the most delay minutes per flight; Hawaiian, Alaska and Southwest the fewest.
 
-These are associations, not causes: View 1 shows that on-time rates and traffic moved together only weakly, not why on-time rates fell. Delay causes are what airlines report to BTS.
+### Why it matters
+
+Track reliability alongside traffic. On-time arrival rates declined at 35 of the 38 comparable busy airports that operated fewer departures. If each of the 71 comparable airports had kept its 2018 on-time rate with the same number of valid arrivals it recorded in 2025, the sample would have had about 185,000 fewer late arrivals in 2025.
+
+Airline-reported carrier delays and late incoming aircraft accounted for about 79% of the increase in reported delay minutes per arrival in the [poster’s comparison of 2018 and 2025](./poster). That gives airlines a reason to review aircraft rotations and the time scheduled between flights. The reported categories describe where delay minutes were assigned. Tracing the cause of an individual delay would require following the aircraft across flights.
 
 ## How the data was prepared
 

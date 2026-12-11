@@ -183,11 +183,15 @@ display(tableView(`Table: nationwide routes by year, ${startYear}–${endYear}`,
 ## Key findings for 2015–2025
 
 - **The network got wider.** There were 23% more active routes in 2025 than in 2015 (7,773 vs. 6,324).
-- **2020 cut flights, not routes.** Routes fell only 6% in 2020, while [passenger traffic recovery](./passenger-recovery) shows passengers fell by more than half. By 2021 there were more routes than in 2019.
-- **Growth was strongest in the South and Southwest.** Nashville doubled its destinations (49 to 101). Sarasota, Denver, Phoenix and Dallas/Fort Worth follow.
+- **Route counts fell less than passenger traffic in 2020.** Active routes fell about 6%, while [passenger traffic recovery](./passenger-recovery) shows passenger segments fell by more than half. By 2021 there were more active routes than in 2019.
+- **Some of the biggest gains were at Nashville, Sarasota, Denver, Phoenix, and Dallas/Fort Worth.** Nashville’s count roughly doubled, from 49 to 101 in this dataset.
 - **Losses were small.** The largest was Detroit, 12 fewer destinations. Most losers are small airports that lost a few routes.
 
-These are counts of routes, not of seats or flights: an airport can add destinations while flying each one less often. [Capacity vs. connectivity](./capacity-vs-connectivity) puts route counts next to seat capacity.
+### Why it matters
+
+The network added 1,449 active one-way routes on net from 2015 to 2025, even as the number of airports with active service fell slightly, from 663 to 656. Most of the net gains came from airports with active service in both years. In 2020, many routes still met the activity threshold even as passenger traffic dropped sharply. Route counts and passenger totals capture different parts of the recovery.
+
+A new nonstop gives travelers another option for reaching a destination and can save a connection. The annual threshold tells us which links qualified. Checking frequency and seat capacity helps show how useful those links are throughout the year. [Hubs vs. small airports](./hubs-vs-small-airports) shows whether passenger growth also spread beyond the original large hubs.
 
 ## How the data was prepared
 

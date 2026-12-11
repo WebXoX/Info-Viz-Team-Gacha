@@ -845,9 +845,14 @@ The recovery chart leaves gaps for missing years and requires a positive 2019 to
 
 ## Key findings
 
-- **National recovery.** By 2025, passenger segments were 3.3% above 2019 and departures were 3.0% below. Larger aircraft, higher-seat configurations, or a different mix of routes could help explain the increase. Identifying which factors contributed would require aircraft and route-level data.
+- **National recovery.** By 2025, passenger segments were 3.3% above 2019 and departures were 3.0% below.
 - **States.** Tennessee reached 130% of its 2019 passenger volume, while California reached 91%. California still accounted for 10.7% of national passenger segments, compared with Tennessee’s 2.1%. A state can recover faster while still making up a smaller share of the national total.
-- **Planning takeaway.** Recovery rates can flag airports where demand has grown quickly. National share shows where capacity decisions affect the most traffic. Read the two measures together when deciding where to investigate capacity needs.
+
+### Why it matters
+
+The recovery changed how airlines carried passengers. Available seats per departure rose from 115.5 in 2019 to 128.0 in 2025, helping airlines carry about 27 million more passenger segments on about 260,000 fewer departures. Larger aircraft, denser seating, or a different mix of routes could contribute to the higher average. Aircraft and route-level data would help distinguish those explanations.
+
+Recovery relative to 2019 shows where passenger traffic climbed quickly. National share shows where the most traffic is concentrated. Nashville’s faster recovery makes it worth watching for changes in capacity needs, while Atlanta’s larger share shows why service changes there matter to a larger volume of traffic. [Traffic vs. state population](./traffic-vs-population) puts that airport activity in the context of local population.
 
 <details class="q2-details">
 <summary>Methodology and references</summary>

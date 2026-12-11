@@ -624,7 +624,13 @@ Montana had the largest percentage increase among jurisdictions with data in bot
 
 **Georgia’s rank held steady while its ratio fell.** Georgia ranked fifth in both 2019 and 2025, but its ratio fell from 4.66 to 4.14. Departing passenger segments fell 5.6% and population grew 6.2%, both pushing the ratio down.
 
-**Most of Georgia’s traffic departed from ATL.** Atlanta’s ATL airport accounted for 94.5% of the state’s departing passenger segments in 2025. That shows how strongly one airport shapes the statewide result. The ratio measures departing passenger segments relative to the resident population. Each passenger on a departing flight adds a segment, including visitors and connecting travelers. The available tables lack passenger residency and full itineraries, so they cannot tell us how often residents flew or what share of traffic was connecting.
+**Most of Georgia’s traffic departed from ATL.** Atlanta’s ATL airport accounted for 94.5% of the state’s departing passenger segments in 2025. One airport strongly shapes the statewide result.
+
+### Why it matters
+
+Population alone can give an incomplete picture of airport activity. Hawaii and Alaska handled about 11.7 and 7.0 departing passenger segments per resident in 2025. Comparing those ratios with Georgia’s 4.14 shows how much airport activity can vary for a given population. Use total segments to compare the amount of traffic and the ratio to find places with high airport activity for their size.
+
+Visitor traffic, connections, and reliance on air service are possible explanations worth investigating. Each departing passenger adds a segment, including visitors and connecting travelers. Estimating how often residents fly or how much traffic connects at a hub would require passenger residency and complete itineraries. [Nonstop routes](./nonstop-routes) shows which destinations airports serve.
 
 <details class="q3-details">
 <summary>Methodology and references</summary>

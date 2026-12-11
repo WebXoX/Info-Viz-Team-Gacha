@@ -407,11 +407,15 @@ if(validHistory.length){
 ## Key findings
 
 - **The big hubs fit the pattern.** In 2025, all 72 large and medium hubs sit close to the line: they have about as many seats as their number of destinations predicts.
-- **Pink airports are mid-size airports with very few routes.** Hilo has 933,000 seats but only 2 active destinations; Corpus Christi, Fayetteville (NC) and Jacksonville/Camp Lejeune (NC) are similar. All their seats go to two or three airports. These are the airports worth checking for a missing nonstop route.
-- **Blue airports are mostly in Alaska** (47 of 54). Bethel, for example, reaches 39 destinations with small planes. That is how remote towns are served, not a sign of unmet demand.
+- **Some airports have many seats relative to their number of active destinations.** Hilo had about 933,000 departing seats and two active destinations. Corpus Christi, Fayetteville (NC), and Jacksonville/Camp Lejeune (NC) also had few active destinations relative to their seat capacity.
+- **Airports flagged for fewer seats than expected are mostly in Alaska** (47 of 54). Bethel, for example, reached 39 active destinations with about 362,000 departing seats.
 - **Delays grew almost everywhere.** At 67 of the 72 hubs, flights arrived later on average in 2025 than in 2019 (median 8.0 minutes late vs. 4.2). In 2020, with few flights, they arrived early on average. This matches [On-time performance](./on-time-performance).
 
-An unusual dot is a lead, not proof. Seats and destinations both grow with airport size, and an airport can have few routes because its market is small or because one hub serves it well. Flight frequency, aircraft size and local demand would need a closer look.
+### Why it matters
+
+Seat capacity tells us how many seats an airport offers, while active destinations tell us how widely those flights reach. Airports with 80% to 125% as many seats as Hilo had a median of 14 active destinations, compared with two at Hilo. The [poster’s route comparison](./poster) also shows that about 95% of Hilo’s departing passenger segments went to Honolulu in 2025. That concentration makes service on the Honolulu route worth examining closely.
+
+An airport with few routes may be well served by a frequent connection to a larger hub. To assess where additional nonstop service could help, compare route frequencies, aircraft sizes, and demand for the individual destinations. The delay chart provides a separate check on how reliably service operated at the selected airport.
 
 ## How the data was prepared
 
