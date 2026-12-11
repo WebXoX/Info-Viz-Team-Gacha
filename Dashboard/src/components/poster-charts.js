@@ -85,9 +85,12 @@ export function recoveryChart(rows, {width, height}) {
   return svg.node();
 }
 
-/** Before and after: the top ten states by total departing passengers, then by passengers per resident. */
-export function statesBeforeAfter(states, {width, height, top = 7, falls = 3, rises = 3}) {
-  const rows = states.filter(d => d.year === d3.max(states, s => s.year) && Number.isFinite(d.departing_segments_per_resident));
+/** Compare state ranks by volume and per resident for one year. */
+export function statesBeforeAfter(states, {
+  width, height, year = d3.max(states, d => d.year), top = 7, falls = 3, rises = 3,
+  palette = C, headings = ["Before: total passengers", "After: per resident"]
+}) {
+  const rows = states.filter(d => d.year === year && Number.isFinite(d.departing_segments_per_resident));
   const rankBy = (key) => new Map(d3.sort(rows, d => -d[key]).map((d, i) => [d.state, i + 1]));
   const volumeRank = rankBy("passengers");
   const residentRank = rankBy("departing_segments_per_resident");
@@ -96,9 +99,9 @@ export function statesBeforeAfter(states, {width, height, top = 7, falls = 3, ri
   const change = d => volumeRank.get(d.state) - residentRank.get(d.state);
   const fallers = new Set(d3.sort(shown, change).slice(0, falls).map(d => d.state));
   const risers = new Set(d3.sort(shown, d => -change(d)).slice(0, rises).map(d => d.state));
-  const color = d => fallers.has(d.state) ? C.red : risers.has(d.state) ? C.teal : C.faint;
+  const color = d => fallers.has(d.state) ? palette.red : risers.has(d.state) ? palette.teal : palette.faint;
 
-  // Each column lists the top ten, then the states from the other column's top ten that fall outside it.
+  // Each column lists its leaders, followed by the other column’s leaders that rank outside the cutoff.
   const order = (rank) => d3.sort(shown, d => rank.get(d.state));
   const left = order(volumeRank);
   const right = order(residentRank);
@@ -110,39 +113,40 @@ export function statesBeforeAfter(states, {width, height, top = 7, falls = 3, ri
   const xL = 0;
   const xR = width - colW;
   const svg = frame(width, height,
-    "Top states by total departing passengers and by departing passengers per resident in 2025, with lines connecting each state's two ranks");
+    `Top states by total departing passengers and by departing passengers per resident in ${year}, with lines connecting each state's two ranks`)
+    .attr("fill", palette.ink);
 
   const header = (x, title, sub) => {
     const t = svg.append("text").attr("x", x).attr("y", 24);
     t.append("tspan").attr("font-size", LABEL + 2).attr("font-weight", 800).text(title);
-    t.append("tspan").attr("x", x).attr("dy", 26).attr("font-size", TICK).attr("fill", C.muted).text(sub);
+    t.append("tspan").attr("x", x).attr("dy", 26).attr("font-size", TICK).attr("fill", palette.muted).text(sub);
   };
-  header(xL, "Before: total passengers", "Departing segments, 2025");
-  header(xR, "After: per resident", "Departing segments ÷ population");
+  header(xL, headings[0], `Departing segments, ${year}`);
+  header(xR, headings[1], "Departing segments ÷ population");
   // The gap between a column's top rows and the states from outside them.
   const gapY = rowY(top - 1) + rowH * 0.5;
   for (const x0 of [xL, xR]) {
     svg.append("line").attr("x1", x0).attr("x2", x0 + colW).attr("y1", gapY).attr("y2", gapY)
-      .attr("stroke", C.axis).attr("stroke-dasharray", "4 4");
+      .attr("stroke", palette.axis).attr("stroke-dasharray", "4 4");
     svg.append("text").attr("x", x0 + 42).attr("y", gapY + rowH * 0.4).attr("dy", ".35em")
-      .attr("font-size", 16).attr("font-style", "italic").attr("fill", C.muted).text(`Outside the top ${top}`);
+      .attr("font-size", 16).attr("font-style", "italic").attr("fill", palette.muted).text(`Outside the top ${top}`);
   }
 
   const column = (list, x0, key, rank, format, showShift) => {
     const scale = d3.scaleLinear([0, d3.max(list, d => d[key])], [0, barMax]);
     list.forEach((d, i) => {
       const y = rowY(i);
-      const highlighted = color(d) !== C.faint;
+      const highlighted = color(d) !== palette.faint;
       const g = svg.append("g").attr("font-size", TICK);
       g.append("text").attr("x", x0 + 34).attr("y", y).attr("dy", ".35em").attr("text-anchor", "end")
-        .attr("fill", C.muted).attr("font-variant-numeric", "tabular-nums").text(`#${rank.get(d.state)}`);
+        .attr("fill", palette.muted).attr("font-variant-numeric", "tabular-nums").text(`#${rank.get(d.state)}`);
       g.append("text").attr("x", x0 + 42).attr("y", y).attr("dy", ".35em")
-        .attr("font-weight", highlighted ? 800 : 450).attr("fill", highlighted ? C.ink : C.muted).text(d.state_name);
+        .attr("font-weight", highlighted ? 800 : 450).attr("fill", highlighted ? palette.ink : palette.muted).text(d.state_name);
       const bx = x0 + 186;
       g.append("rect").attr("x", bx).attr("y", y - rowH * 0.3).attr("height", rowH * 0.6).attr("rx", 2)
-        .attr("width", Math.max(2, scale(d[key]))).attr("fill", highlighted ? color(d) : C.grid);
+        .attr("width", Math.max(2, scale(d[key]))).attr("fill", highlighted ? color(d) : palette.grid);
       const value = g.append("text").attr("x", bx + scale(d[key]) + 6).attr("y", y).attr("dy", ".35em")
-        .attr("font-variant-numeric", "tabular-nums").attr("fill", C.ink).text(format(d[key]));
+        .attr("font-variant-numeric", "tabular-nums").attr("fill", palette.ink).text(format(d[key]));
       if (showShift && highlighted) {
         const shift = change(d);
         value.append("tspan").attr("dx", 10).attr("font-weight", 800).attr("fill", color(d))
@@ -157,10 +161,10 @@ export function statesBeforeAfter(states, {width, height, top = 7, falls = 3, ri
   const startX = xL + colW + 12;
   const endX = xR - 12;
   const links = svg.append("g").attr("fill", "none");
-  for (const d of d3.sort(shown, d => color(d) === C.faint ? 0 : 1)) {
+  for (const d of d3.sort(shown, d => color(d) === palette.faint ? 0 : 1)) {
     const y1 = rowY(left.indexOf(d));
     const y2 = rowY(right.indexOf(d));
-    const highlighted = color(d) !== C.faint;
+    const highlighted = color(d) !== palette.faint;
     links.append("path").attr("stroke", color(d)).attr("stroke-width", highlighted ? 4 : 1.8)
       .attr("opacity", highlighted ? 1 : 0.7)
       .attr("d", `M${startX},${y1}C${(startX + endX) / 2},${y1} ${(startX + endX) / 2},${y2} ${endX},${y2}`);

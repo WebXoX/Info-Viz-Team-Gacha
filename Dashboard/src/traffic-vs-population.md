@@ -47,6 +47,10 @@ toc: false
   margin: 4px 0;
 }
 
+.q3-rank-comparison { overflow-x: auto; }
+.q3-rank-comparison svg { display: block; height: auto; }
+.q3-rank-comparison:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .q3-stat .q3-small {
   margin: 2px 0 0;
   line-height: 1.3;
@@ -281,7 +285,7 @@ How does U.S. domestic departing passenger activity compare with state populatio
 
 Across the 49 jurisdictions with comparable data in both years, departing passenger segments per resident barely changed from 2019 to 2025, moving from 2.47 to 2.46. The combined ratio hides a split: 27 jurisdictions rose and 22 fell. Georgia ranked fifth per resident in 2025.
 
-<p class="page-howto"><strong>How to use this page:</strong> scroll the year ruler to change year, and click a state or bar to inspect its details.</p>
+<p class="page-howto"><strong>How to use this page:</strong> scroll the year ruler to change the map, bars, and rank comparison. Click a state or bar to inspect its details.</p>
 
 </div>
 
@@ -301,9 +305,13 @@ Across the 49 jurisdictions with comparable data in both years, departing passen
 import * as d3 from "npm:d3";
 import {feature} from "npm:topojson-client@3";
 import {cssColor} from "./components/palette.js";
+import {statesBeforeAfter} from "./components/poster-charts.js";
+import {tableView} from "./components/viz.js";
 
-const records = await FileAttachment("./data/q3_state_year.csv").csv({typed: true});
-const atlas = await d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json");
+const [records, atlas] = await Promise.all([
+  FileAttachment("./data/q3_state_year.csv").csv({typed: true}),
+  FileAttachment("./data/us-atlas-states-10m.json").json()
+]);
 const fips = {
   "01":"AL", "02":"AK", "04":"AZ", "05":"AR", "06":"CA", "08":"CO",
   "09":"CT", "10":"DE", "11":"DC", "12":"FL", "13":"GA", "15":"HI",
@@ -584,7 +592,35 @@ const renderedYear = year;
 }
 ```
 
-**Population changes the ranking.** In 2025, California was first in total departing passenger segments and 19th per resident, at 2.29. Hawaii was 17th in total and first per resident, at 11.67. The map and bars show where airport traffic is high for the size of the resident population.
+## How population changes the rankings
+
+Each line connects the same jurisdiction’s two ranks in ${year}. The chart shows jurisdictions in the top seven on either measure. The table includes every jurisdiction with comparable data.
+
+```js
+const comparisonWidth = Math.max(860, Math.min(width, 1120));
+const comparison = statesBeforeAfter(annual, {
+  width: comparisonWidth,
+  height: 475,
+  year,
+  headings: ["Total passenger segments", "Segments per resident"],
+  palette: {
+    ink: "var(--viz-ink)", muted: "var(--viz-ink-2)", faint: "var(--viz-muted)",
+    axis: "var(--viz-axis)", grid: "var(--viz-grid)", teal: "var(--viz-gain)", red: "var(--viz-loss)"
+  }
+});
+const byVolume = d3.sort(annual, (d) => -d.passengers).map((d, i) => ({...d, volumeRank: i + 1}));
+const residentRanks = new Map(annual.map((d, i) => [d.state, i + 1]));
+display(html`<div class="q3-rank-comparison" tabindex="0" role="region" aria-label="State rank comparison. Scroll horizontally if needed.">${comparison}</div>`);
+display(tableView(`Table: state rankings by total traffic and per resident, ${year}`, byVolume, [
+  {label: "State", value: (d) => names.get(d.state)},
+  {label: "Total rank", value: (d) => d.volumeRank},
+  {label: "Departing segments", value: (d) => number(d.passengers)},
+  {label: "Per-resident rank", value: (d) => residentRanks.get(d.state)},
+  {label: "Segments per resident", value: (d) => rate(d.rate)}
+]));
+```
+
+In 2025, California ranked **first by total departing segments** and **19th per resident**, while Hawaii ranked **17th by total volume** and **first per resident**.
 
 ## Key findings
 
@@ -645,7 +681,7 @@ Passenger segments include visitors and connecting passengers, not just resident
 
 **Inputs:** `q3_state_year.csv` (2015–2025). ATL’s 2025 share uses Class F airport totals from `q2_airport_year_F.csv` divided by Georgia’s state total.
 
-**Geographic boundaries:** US Atlas via jsDelivr (requires network access).
+**Geographic boundaries:** [US Atlas](https://github.com/topojson/us-atlas).
 
 **References:** [BTS T-100](https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EED) · [U.S. Census population estimates](https://www.census.gov/programs-surveys/popest.html).
 
